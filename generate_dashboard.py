@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 EDSIE Release Dashboard Generator
-Connects to Canadian Tire Jira using the new /rest/api/3/search/jql endpoint,
-reconciles parent tickets and subtasks, and outputs index.html for GitHub Pages.
+Connects to Canadian Tire Jira using /rest/api/3/search/jql,
+reconciles parent work items and subtasks, and outputs index.html with top KPI summary tiles.
 """
 
 import os
@@ -14,13 +14,12 @@ import urllib.parse
 from typing import List, Dict, Any
 
 # ---------------------------------------------------------
-# Configuration & Credentials (Read from GitHub Secrets / Env)
+# Configuration & Credentials
 # ---------------------------------------------------------
 JIRA_BASE_URL = os.getenv("JIRA_BASE_URL", "https://canadian-tire.atlassian.net").rstrip("/")
-JIRA_USER_EMAIL = os.getenv("JIRA_USER_EMAIL", "rashmi.kerimath@cantire.com")
-JIRA_API_TOKEN = os.getenv("JIRA_API_TOKEN", "")
+JIRA_USER_EMAIL = os.getenv("JIRA_USER_EMAIL")
+JIRA_API_TOKEN = os.getenv("JIRA_API_TOKEN")
 
-# Output as index.html so GitHub Pages displays it directly at the root URL
 OUTPUT_FILE = os.getenv("OUTPUT_FILE", "index.html")
 DASHBOARD_OWNER = os.getenv("DASHBOARD_OWNER", "Rashmi Kerimath")
 
@@ -33,8 +32,8 @@ JQL_PARENTS = (
 )
 
 def get_auth_headers() -> Dict[str, str]:
-    if not JIRA_API_TOKEN:
-        raise ValueError("Missing JIRA_API_TOKEN. Ensure the secret is configured in GitHub repository settings.")
+    if not JIRA_USER_EMAIL or not JIRA_API_TOKEN:
+        raise ValueError("Missing JIRA_USER_EMAIL or JIRA_API_TOKEN environment variables.")
     raw_creds = f"{JIRA_USER_EMAIL}:{JIRA_API_TOKEN}"
     encoded_creds = base64.b64encode(raw_creds.encode("utf-8")).decode("utf-8")
     return {
@@ -92,7 +91,6 @@ def jira_search(jql: str, fields: List[str]) -> List[Dict[str, Any]]:
 
 def process_data():
     """Queries Jira and structures parents, subtasks, and zero-subtask tickets."""
-    # 1. Fetch active parent work items
     parent_issues = jira_search(
         JQL_PARENTS,
         ["key", "summary", "status", "subtasks", "updated"]
@@ -106,7 +104,6 @@ def process_data():
         print("No active parent tickets found.")
         return [], []
 
-    # 2. Fetch all child subtasks for these parent tickets in batches of 50
     all_subtasks_raw = []
     chunk_size = 50
     for i in range(0, len(parent_keys), chunk_size):
@@ -120,7 +117,6 @@ def process_data():
             jira_search(jql_subtasks, ["key", "summary", "status", "parent"])
         )
 
-    # 3. Map subtasks by parent key
     subtasks_by_parent: Dict[str, List[Dict[str, Any]]] = {k: [] for k in parent_keys}
     for st in all_subtasks_raw:
         parent_info = st.get("fields", {}).get("parent", {})
@@ -138,7 +134,6 @@ def process_data():
                 "is_done": is_done
             })
 
-    # 4. Reconcile parent progress and pending lists
     for p in parent_issues:
         pkey = p["key"]
         summary = p.get("fields", {}).get("summary", "")
@@ -159,7 +154,6 @@ def process_data():
             pending_st = [st for st in children if not st["is_done"]]
             done_count = total_st - len(pending_st)
 
-            # Sort signoffs towards bottom of list
             pending_st_sorted = sorted(
                 pending_st,
                 key=lambda x: (1 if "signoff" in x["summary"].lower() else 0, x["key"])
@@ -178,12 +172,11 @@ def process_data():
                 ]
             })
 
-    # Sort active items by highest pending subtasks first
     active_items.sort(key=lambda x: x["pending"], reverse=True)
     return active_items, zero_subtask_items
 
 def generate_html(active_items: List[Dict], zero_items: List[Dict]):
-    """Generates the interactive standalone HTML Release Dashboard."""
+    """Generates the interactive standalone HTML Release Dashboard with top KPI summary tiles."""
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_tz = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
     now_ist = now_utc.astimezone(ist_tz)
@@ -192,10 +185,21 @@ def generate_html(active_items: List[Dict], zero_items: List[Dict]):
     active_json = json.dumps(active_items, indent=2)
     zero_json = json.dumps(zero_items, indent=2)
 
-    total_active_parents = len(active_items) + len(zero_items)
-    total_with_subtasks = len([i for i in active_items if i["total"] > 0])
-    total_pending_subtasks = sum(i["pending"] for i in active_items)
-    total_zero_subtasks = len(zero_items)
+    total_prioritized = len([p for p in active_items + zero_items if p["column"] == "Prioritized"])
+    total_wip = len([p for p in active_items + zero_items if p["column"] == "Work In Progress"])
+    total_scope = total_prioritized + total_wip
+
+    active_prioritized = len([p for p in active_items if p["column"] == "Prioritized"])
+    active_wip = len([p for p in active_items if p["column"] == "Work In Progress"])
+    active_count = len(active_items)
+
+    zero_prioritized = len([p for p in zero_items if p["column"] == "Prioritized"])
+    zero_wip = len([p for p in zero_items if p["column"] == "Work In Progress"])
+    zero_count = len(zero_items)
+
+    total_pending_st = sum(i["pending"] for i in active_items)
+    total_done_st = sum(i["done"] for i in active_items)
+
     total_signoffs = sum(
         1 for i in active_items
         for s in i["subtasks"] if "signoff" in s["summary"].lower()
@@ -206,7 +210,7 @@ def generate_html(active_items: List[Dict], zero_items: List[Dict]):
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Release Dashboard - EDSIE Board</title>
+  <title>Release Dashboard - EDSIE Board 2734</title>
   <style>
     :root {{
       --bg: #0b1120;
@@ -250,7 +254,7 @@ def generate_html(active_items: List[Dict], zero_items: List[Dict]):
       flex-wrap: wrap;
       gap: 16px;
     }}
-    h1 {{ font-size: 1.75rem; }}
+    h1 {{ font-size: 1.75rem; font-weight: 700; }}
     .header-actions {{ display: flex; gap: 8px; }}
     .icon-btn {{
       background: var(--btn-bg);
@@ -261,10 +265,15 @@ def generate_html(active_items: List[Dict], zero_items: List[Dict]):
       cursor: pointer;
       font-weight: 600;
       font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }}
+    .icon-btn:hover {{
+      border-color: var(--accent);
+      color: var(--accent);
     }}
     .kpi-row {{
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 16px;
       margin-bottom: 24px;
     }}
@@ -272,11 +281,35 @@ def generate_html(active_items: List[Dict], zero_items: List[Dict]):
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 10px;
-      padding: 16px;
-      text-align: center;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }}
-    .kpi-val {{ font-size: 1.8rem; font-weight: 700; color: var(--accent); }}
-    .kpi-label {{ font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-top: 4px; }}
+    .kpi-title {{
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }}
+    .kpi-val {{
+      font-size: 2.25rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }}
+    .kpi-val.total-scope {{ color: #f8fafc; }}
+    body.light-theme .kpi-val.total-scope {{ color: #0f172a; }}
+    .kpi-val.pending-tickets {{ color: #38bdf8; }}
+    .kpi-val.pending-subtasks {{ color: #f59e0b; }}
+    .kpi-val.zero-triage {{ color: #ef4444; }}
+    .kpi-subtext {{
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }}
     .nav-tabs {{
       display: flex;
       gap: 12px;
@@ -294,11 +327,21 @@ def generate_html(active_items: List[Dict], zero_items: List[Dict]):
       cursor: pointer;
       font-weight: 600;
       font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }}
     .tab-btn.active {{
       background: var(--accent);
       color: #0f172a;
       border-color: var(--accent);
+    }}
+    .tab-badge {{
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.25);
+      color: inherit;
     }}
     .controls {{
       display: flex;
@@ -441,17 +484,38 @@ def generate_html(active_items: List[Dict], zero_items: List[Dict]):
   </header>
 
   <div class="kpi-row">
-    <div class="kpi-card"><div class="kpi-val">{total_active_parents}</div><div class="kpi-label">Active Work Items</div></div>
-    <div class="kpi-card"><div class="kpi-val">{total_with_subtasks}</div><div class="kpi-label">With Subtasks</div></div>
-    <div class="kpi-card"><div class="kpi-val">{total_pending_subtasks}</div><div class="kpi-label">Pending Subtasks</div></div>
-    <div class="kpi-card"><div class="kpi-val">{total_zero_subtasks}</div><div class="kpi-label">Zero-Subtask Triage</div></div>
-    <div class="kpi-card"><div class="kpi-val">{total_signoffs}</div><div class="kpi-label">Pending Signoffs</div></div>
+    <div class="kpi-card">
+      <div class="kpi-title">TOTAL BOARD SCOPE</div>
+      <div class="kpi-val total-scope">{total_scope}</div>
+      <div class="kpi-subtext">{total_prioritized} Prioritized • {total_wip} Work In Progress</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">TICKETS WITH PENDING WORK</div>
+      <div class="kpi-val pending-tickets">{active_count}</div>
+      <div class="kpi-subtext">{active_prioritized} Prioritized • {active_wip} Work In Progress</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">TOTAL PENDING SUBTASKS</div>
+      <div class="kpi-val pending-subtasks">{total_pending_st}</div>
+      <div class="kpi-subtext">Across all active parent items ({total_done_st} Done)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">ZERO SUBTASK TRIAGE</div>
+      <div class="kpi-val zero-triage">{zero_count}</div>
+      <div class="kpi-subtext">{zero_prioritized} Prioritized • {zero_wip} WIP (Needs Breakdown)</div>
+    </div>
   </div>
 
   <div class="nav-tabs">
-    <button class="tab-btn active" onclick="setTab('active', event)">📋 Active Execution ({len(active_items)})</button>
-    <button class="tab-btn" onclick="setTab('zero', event)">🚨 Zero-Subtask Triage ({len(zero_items)})</button>
-    <button class="tab-btn" onclick="setTab('signoff', event)">🏁 Signoff Watchlist ({total_signoffs})</button>
+    <button class="tab-btn active" onclick="setTab('active', event)">
+      📋 Active Items with Subtasks <span class="tab-badge">{len(active_items)}</span>
+    </button>
+    <button class="tab-btn" onclick="setTab('zero', event)">
+      🚨 Zero-Subtask Triage <span class="tab-badge">{len(zero_items)}</span>
+    </button>
+    <button class="tab-btn" onclick="setTab('signoff', event)">
+      🏁 Signoff Watchlist <span class="tab-badge">{total_signoffs}</span>
+    </button>
   </div>
 
   <div class="controls">
@@ -484,7 +548,7 @@ def generate_html(active_items: List[Dict], zero_items: List[Dict]):
     function setTab(tab, e) {{
       currentTab = tab;
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      e.target.classList.add('active');
+      e.currentTarget.classList.add('active');
       render();
     }}
 
