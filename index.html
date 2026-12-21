@@ -47,7 +47,7 @@
       flex-wrap: wrap;
       gap: 16px;
     }
-    h1 { font-size: 1.75rem; font-weight: 700; }
+    h1 { font-size: 1.75rem; }
     .header-actions { display: flex; gap: 8px; }
     .icon-btn {
       background: var(--btn-bg);
@@ -58,11 +58,6 @@
       cursor: pointer;
       font-weight: 600;
       font-size: 0.85rem;
-      transition: all 0.15s ease;
-    }
-    .icon-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
     }
     .kpi-row {
       display: grid;
@@ -93,7 +88,7 @@
       line-height: 1.1;
       margin-bottom: 8px;
     }
-    .kpi-val.total-scope { color: #f8fafc; }
+    .kpi-val.total-scope { color: #f8fafc; };
     body.light-theme .kpi-val.total-scope { color: #0f172a; }
     .kpi-val.pending-tickets { color: #38bdf8; }
     .kpi-val.pending-subtasks { color: #f59e0b; }
@@ -120,21 +115,11 @@
       cursor: pointer;
       font-weight: 600;
       font-size: 0.9rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
     .tab-btn.active {
       background: var(--accent);
       color: #0f172a;
       border-color: var(--accent);
-    }
-    .tab-badge {
-      font-size: 0.75rem;
-      padding: 2px 7px;
-      border-radius: 10px;
-      background: rgba(0,0,0,0.25);
-      color: inherit;
     }
     .controls {
       display: flex;
@@ -279,36 +264,30 @@
   <div class="kpi-row">
     <div class="kpi-card">
       <div class="kpi-title">TOTAL BOARD SCOPE</div>
-      <div class="kpi-val total-scope">172</div>
-      <div class="kpi-subtext">59 Prioritized • 113 Work In Progress</div>
+      <div class="kpi-val total-scope">162</div>
+      <div class="kpi-subtext">49 Prioritized • 113 Work In Progress</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-title">TICKETS WITH PENDING WORK</div>
-      <div class="kpi-val pending-tickets">116</div>
-      <div class="kpi-subtext">9 Prioritized • 107 Work In Progress</div>
+      <div class="kpi-val pending-tickets">115</div>
+      <div class="kpi-subtext">8 Prioritized • 107 Work In Progress</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-title">TOTAL PENDING SUBTASKS</div>
-      <div class="kpi-val pending-subtasks">779</div>
-      <div class="kpi-subtext">Across all active parent items (798 Done)</div>
+      <div class="kpi-val pending-subtasks">778</div>
+      <div class="kpi-subtext">Open subtasks requiring action across active initiatives</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-title">ZERO SUBTASK TRIAGE</div>
-      <div class="kpi-val zero-triage">56</div>
-      <div class="kpi-subtext">50 Prioritized • 6 WIP (Needs Breakdown)</div>
+      <div class="kpi-val zero-triage">47</div>
+      <div class="kpi-subtext">41 Prioritized • 6 WIP (Needs Breakdown)</div>
     </div>
   </div>
 
   <div class="nav-tabs">
-    <button class="tab-btn active" onclick="setTab('active', event)">
-      📋 Active Items with Subtasks <span class="tab-badge">116</span>
-    </button>
-    <button class="tab-btn" onclick="setTab('zero', event)">
-      🚨 Zero-Subtask Triage <span class="tab-badge">56</span>
-    </button>
-    <button class="tab-btn" onclick="setTab('signoff', event)">
-      🏁 Signoff Watchlist <span class="tab-badge">88</span>
-    </button>
+    <button class="tab-btn active" onclick="setTab('active', event)">📋 Active Execution (115)</button>
+    <button class="tab-btn" onclick="setTab('zero', event)">🚨 Zero-Subtask Triage (47)</button>
+    <button class="tab-btn" onclick="setTab('signoff', event)">🏁 Signoff Watchlist (88)</button>
   </div>
 
   <div class="controls">
@@ -325,7 +304,7 @@
   <div class="grid-view" id="container"></div>
 
   <footer>
-    Owner: Rashmi Kerimath &nbsp;|&nbsp; Last updated on: 2026-12-21 23:08 IST (Monday)
+    Owner: Rashmi Kerimath &nbsp;|&nbsp; Last updated on: 2026-12-21 23:10 IST (Monday)
   </footer>
 
   <script>
@@ -5369,21 +5348,6 @@
         "status": "TO DO"
       }
     ]
-  },
-  {
-    "key": "EDSIE-180",
-    "title": "Review PBI usage with PBI admins",
-    "column": "Prioritized",
-    "total": 1,
-    "pending": 1,
-    "done": 0,
-    "subtasks": [
-      {
-        "key": "EDSIE-259",
-        "summary": "Power BI usage metrics meetings",
-        "status": "IN PROGRESS"
-      }
-    ]
   }
 ];
     const zeroData = [
@@ -5621,51 +5585,6 @@
     "key": "EDSIE-11803",
     "title": "16362 - Merchandise Financial Planning (MFP)",
     "column": "Prioritized"
-  },
-  {
-    "key": "EDSIE-2400",
-    "title": "Website documentation",
-    "column": "Prioritized"
-  },
-  {
-    "key": "EDSIE-46",
-    "title": "IBS",
-    "column": "Prioritized"
-  },
-  {
-    "key": "EDSIE-39",
-    "title": "IMS",
-    "column": "Prioritized"
-  },
-  {
-    "key": "EDSIE-40",
-    "title": "Stibo Step MDM \ufffd Product",
-    "column": "Prioritized"
-  },
-  {
-    "key": "EDSIE-38",
-    "title": "Frontier/Equity",
-    "column": "Prioritized"
-  },
-  {
-    "key": "EDSIE-37",
-    "title": "IRIS",
-    "column": "Prioritized"
-  },
-  {
-    "key": "EDSIE-36",
-    "title": "Maestro POET",
-    "column": "Prioritized"
-  },
-  {
-    "key": "EDSIE-35",
-    "title": "Frontier",
-    "column": "Prioritized"
-  },
-  {
-    "key": "EDSIE-34",
-    "title": "AOM",
-    "column": "Prioritized"
   }
 ];
 
@@ -5678,7 +5597,7 @@
     function setTab(tab, e) {
       currentTab = tab;
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      e.currentTarget.classList.add('active');
+      e.target.classList.add('active');
       render();
     }
 
