@@ -1,0 +1,39 @@
+name: Daily EDSIE Release Dashboard
+
+on:
+  schedule:
+    # 04:30 UTC = 10:00 AM IST (Monday to Friday)
+    - cron: '30 4 * * 1-5'
+  workflow_dispatch: # Gives you a button to manually run anytime
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run Dashboard Generator
+        env:
+          JIRA_BASE_URL: "https://canadian-tire.atlassian.net"
+          JIRA_USER_EMAIL: ${{ secrets.JIRA_USER_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          OUTPUT_FILE: "index.html"
+          DASHBOARD_OWNER: "Rashmi Kerimath"
+        run: python generate_dashboard.py
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./
+          destination_dir: ./
+          keep_files: false
