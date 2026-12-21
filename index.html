@@ -1,0 +1,5756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Release Dashboard - EDSIE Board</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --accent: #38bdf8;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --btn-bg: #1e293b;
+      --badge-todo: #f59e0b;
+      --badge-inprogress: #3b82f6;
+      --badge-signoff: #ec4899;
+      --badge-zero: #ef4444;
+      --done-bar: #10b981;
+    }
+    body.light-theme {
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --card-border: #cbd5e1;
+      --accent: #0284c7;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --btn-bg: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+      transition: background 0.2s, color 0.2s;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    h1 { font-size: 1.75rem; }
+    .header-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 1.8rem; font-weight: 700; color: var(--accent); }
+    .kpi-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-top: 4px; }
+    .nav-tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    input[type="text"], select {
+      padding: 10px 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    input[type="text"] { flex: 1; min-width: 250px; }
+    .grid-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      gap: 16px;
+    }
+    .row-view {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ticket-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    .ticket-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .ticket-key {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .ticket-key:hover { text-decoration: underline; }
+    .ticket-col {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--btn-bg);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .ticket-title { font-weight: 600; margin-bottom: 12px; font-size: 0.95rem; }
+    .progress-wrap { margin-bottom: 12px; }
+    .progress-bar {
+      height: 8px;
+      background: rgba(0,0,0,0.2);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .progress-fill { height: 100%; background: var(--done-bar); }
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .subtasks-toggle {
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      color: var(--accent);
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    .subtask-list {
+      list-style: none;
+      margin-top: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+    .subtask-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0,0,0,0.15);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      border: 1px solid var(--card-border);
+    }
+    .subtask-item a { color: var(--text); text-decoration: none; }
+    .subtask-item a:hover { color: var(--accent); }
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-todo { background: rgba(245, 158, 11, 0.2); color: var(--badge-todo); }
+    .badge-inprogress { background: rgba(59, 130, 246, 0.2); color: var(--badge-inprogress); }
+    .badge-signoff { background: rgba(236, 72, 153, 0.2); color: var(--badge-signoff); }
+    .badge-zero { background: rgba(239, 68, 68, 0.2); color: var(--badge-zero); }
+    footer {
+      margin-top: 36px;
+      padding-top: 16px;
+      border-top: 1px solid var(--card-border);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Release Dashboard</h1>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">DNA Prioritization Board (Board 2734)</p>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="viewToggle" onclick="toggleView()">☰ Row View</button>
+      <button class="icon-btn" onclick="toggleTheme()">☀️ / 🌙 Theme</button>
+    </div>
+  </header>
+
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-val">173</div><div class="kpi-label">Active Work Items</div></div>
+    <div class="kpi-card"><div class="kpi-val">117</div><div class="kpi-label">With Subtasks</div></div>
+    <div class="kpi-card"><div class="kpi-val">779</div><div class="kpi-label">Pending Subtasks</div></div>
+    <div class="kpi-card"><div class="kpi-val">56</div><div class="kpi-label">Zero-Subtask Triage</div></div>
+    <div class="kpi-card"><div class="kpi-val">88</div><div class="kpi-label">Pending Signoffs</div></div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="setTab('active', event)">📋 Active Execution (117)</button>
+    <button class="tab-btn" onclick="setTab('zero', event)">🚨 Zero-Subtask Triage (56)</button>
+    <button class="tab-btn" onclick="setTab('signoff', event)">🏁 Signoff Watchlist (88)</button>
+  </div>
+
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="Search parent key, title, or subtask table name...">
+    <select id="columnFilter">
+      <option value="ALL">All Columns</option>
+      <option value="Work In Progress">Work In Progress</option>
+      <option value="Prioritized">Prioritized</option>
+    </select>
+    <button class="icon-btn" onclick="toggleAllSubtasks(true)">⏬ Expand All</button>
+    <button class="icon-btn" onclick="toggleAllSubtasks(false)">⏫ Collapse All</button>
+  </div>
+
+  <div class="grid-view" id="container"></div>
+
+  <footer>
+    Owner: Rashmi Kerimath &nbsp;|&nbsp; Last updated on: 2026-12-21 21:51 IST (Monday)
+  </footer>
+
+  <script>
+    const activeData = [
+  {
+    "key": "EDSIE-11772",
+    "title": "16620 - Sterling DOM Migration",
+    "column": "Work In Progress",
+    "total": 87,
+    "pending": 87,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12127",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).extn_publish_dealer_billing",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12128",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_user",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12129",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_snapshot",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12130",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_item_ship_node",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12131",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_entity_address",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12132",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_order_release_status_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12133",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_notes_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12134",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_ship_node",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12135",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_manifest",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12136",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).extn_deal_root",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12137",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_upload_job",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12138",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_item_alias",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12139",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_line_charges",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12140",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).plt_file_attachment",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12141",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).plt_db_colony_pool",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12142",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_inventory_demand",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12143",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_inventory_node_control",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12144",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).extn_publish_standing_order_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12145",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).extn_publish_ioni",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12146",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_res_pool_consmptn_dtls",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12147",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_pipeline",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12148",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_person_info_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12149",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_inventory_alerts",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12150",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_inventory_shipment",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12151",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_res_pool",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12152",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_order_release_status",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12153",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_queue_subscription",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12154",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_inventory_item",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12155",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_header_charges_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12156",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_shipment_status_audit",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12157",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_common_code",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12158",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_shipment_line",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12159",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_inventory_supply_temp",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12160",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).extn_deal_schedule",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12161",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_sku_safety_factor_defn",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12162",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_order_line_schedule",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12163",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_shipment_status_audit_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12164",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).extn_publish_dealer_billing_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12165",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_order_line",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12166",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_category_item",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12167",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_status",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12168",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_res_pool_attr",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12169",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_order_date",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12170",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_line_charges_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12171",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_payment",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12172",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_inventory_audit",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12173",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_inventory_demand",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12174",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_order_header_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12175",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_shipment_container_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12176",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_reference_table",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12177",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_order_line_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12178",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_scac_ex",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12179",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_department",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12180",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_order_release",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12181",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_process_type",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12182",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_additional_attribute",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12183",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).plt_db_pool",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12184",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_container_details_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12185",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_order_date_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12186",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).plt_db_colony",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12187",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_payment_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12188",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).extn_publish_ioni_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12189",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).plt_user_ui_state",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12190",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_shipment",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12191",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).plt_pwd_hist",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12192",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_shipment_line_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12193",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_user_group",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12194",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_shipment_container",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12195",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).extn_publish_standing_order",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12196",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_res_pool_dow_capcty",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12197",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_shipment_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12198",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_inventory_supply",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12199",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_res_pool_std_capcty_perd",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12200",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_item_node_defn",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12201",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_user_group_list",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12202",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_organization",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12203",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_order_header",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12204",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_item",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12205",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_user_activity",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12206",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_container_details",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12207",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_order_line_schedule_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12208",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_order_release_h",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12209",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_header_charges",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12210",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_person_info",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12211",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).yfs_notes",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12212",
+        "summary": "IBM Sterling Order Management on Cloud (OMoC).plt_user_login_fail",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12213",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11330",
+    "title": "15081 - Migrating WMOS 2019 to MAWM",
+    "column": "Work In Progress",
+    "total": 70,
+    "pending": 69,
+    "done": 1,
+    "subtasks": [
+      {
+        "key": "EDSIE-12382",
+        "summary": "MAWM.default_dcinventory_DCI_ACTIVE_ITEM",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12383",
+        "summary": "MAWM.default_dcinventory_DCI_ALLOCATION",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12384",
+        "summary": "MAWM.default_dcinventory_DCI_ILPN",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12385",
+        "summary": "MAWM.default_dcinventory_DCI_INVENTORY",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12386",
+        "summary": "MAWM.default_dcinventory_DCI_LOCATION",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12387",
+        "summary": "MAWM.default_dcinventory_DCI_LOCATION_ITEM_ASSIGNMENT",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12388",
+        "summary": "MAWM.default_dcorder_DCO_FLOWTHROUGH_RESERVATION",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12389",
+        "summary": "MAWM.default_dcorder_DCO_ORDER_FAILURE_DETAIL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12390",
+        "summary": "MAWM.default_dcorder_DCO_ORDER_LINE",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12391",
+        "summary": "MAWM.default_dcorder_DCO_ORDER_LINE_NOTE",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12392",
+        "summary": "MAWM.default_dcorder_DCO_ORIGINAL_ORDER",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12393",
+        "summary": "MAWM.default_dcorder_DCO_ORIGINAL_ORDER_CONTACT",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12394",
+        "summary": "MAWM.default_dcorder_DCO_ORIGINAL_ORDER_LINE",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12395",
+        "summary": "MAWM.default_dcorder_DCO_ORIGINAL_ORDER_NOTES",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12396",
+        "summary": "MAWM.default_dcshipping_DCS_LOADING_ENTRY",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12397",
+        "summary": "MAWM.default_dcshipping_DCS_MANIFEST_REQUEST",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12398",
+        "summary": "MAWM.default_facility_FAC_FACILITY",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12399",
+        "summary": "MAWM.default_inventory_management_INM_AUDIT_ILPN_DETAIL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12400",
+        "summary": "MAWM.default_inventory_management_INM_AUDIT_ILPN_HEADER",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12401",
+        "summary": "MAWM.default_inventory_management_INM_CONTAINER_COUNT",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12402",
+        "summary": "MAWM.default_inventory_management_INM_INVENTORY_COUNT",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12403",
+        "summary": "MAWM.default_inventory_management_INM_INVENTORY_COUNT_RUN",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12404",
+        "summary": "MAWM.default_inventory_management_INM_INVENTORY_COUNT_VARIANCE",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12405",
+        "summary": "MAWM.default_item_master_ITE_ITEM",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12406",
+        "summary": "MAWM.default_item_master_ITE_ITEM_BOM",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12407",
+        "summary": "MAWM.default_item_master_ITE_ITEM_BOM_DETAIL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12408",
+        "summary": "MAWM.default_item_master_ITE_ITEM_CODE",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12409",
+        "summary": "MAWM.default_dcinventory_ITL_ITEM",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12410",
+        "summary": "MAWM.default_lpn_disposition_LPD_DISPOSITION_LPN",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12411",
+        "summary": "MAWM.default_lpn_disposition_LPD_PROCESS_NEED",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12412",
+        "summary": "MAWM.default_pix_PIX_PIX_ENTRY",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12413",
+        "summary": "MAWM.default_pickpack_PPK_OB_SORT_LOCN_ASSIGNMENT",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12414",
+        "summary": "MAWM.default_pickpack_PPK_OLPN",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12415",
+        "summary": "MAWM.default_pickpack_PPK_OLPN_DETAIL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12416",
+        "summary": "MAWM.default_pickpack_PPK_OLPN_DOCUMENT",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12417",
+        "summary": "MAWM.default_pickpack_PPK_OLPN_PLANNING_RUN_DETAIL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12418",
+        "summary": "MAWM.default_pickpack_PPK_PICKING_CONTAINER",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12419",
+        "summary": "MAWM.default_receiving_RCV_ASN",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12420",
+        "summary": "MAWM.default_receiving_RCV_ASN_LINE",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12421",
+        "summary": "MAWM.default_receiving_RCV_LPN",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12422",
+        "summary": "MAWM.default_receiving_RCV_LPN_DETAIL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12423",
+        "summary": "MAWM.default_receiving_RCV_PURCHASE_ORDER",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12424",
+        "summary": "MAWM.default_receiving_RCV_PURCHASE_ORDER_LINE",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12425",
+        "summary": "MAWM.default_receiving_RCV_RECEIPT",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12426",
+        "summary": "MAWM.default_routing_RTG_SHP_CLOSE_MSG_DETAIL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12427",
+        "summary": "MAWM.default_shipconfirm_SHC_BATCH_DETAIL_XREF",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12428",
+        "summary": "MAWM.default_shipconfirm_SHC_SHIP_CONFIRM_BATCH",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12429",
+        "summary": "MAWM.default_shipconfirm_SHC_SHIP_CONFIRM_ENTRY",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12430",
+        "summary": "MAWM.default_pickpack_SLA_LPN_LOCATION_ASSIGNMENT",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12431",
+        "summary": "MAWM.default_task_TSK_ACTIVITY_TRACKING",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12432",
+        "summary": "MAWM.default_pickpack_TSK_TASK",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12433",
+        "summary": "MAWM.default_task_TSK_TASK",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12434",
+        "summary": "MAWM.default_lpn_disposition_TSK_TASK",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12435",
+        "summary": "MAWM.default_receiving_TSK_TASK",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12436",
+        "summary": "MAWM.default_putaway_TSK_TASK",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12437",
+        "summary": "MAWM.default_sorting_TSK_TASK",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12438",
+        "summary": "MAWM.default_inventory_management_TSK_TASK",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12439",
+        "summary": "MAWM.default_dcshipping_TSK_TASK",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12440",
+        "summary": "MAWM.default_pickpack_TSK_TASK_DETAIL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12441",
+        "summary": "MAWM.default_task_TSK_TASK_DETAIL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12442",
+        "summary": "MAWM.default_receiving_TSK_TASK_DETAIL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12443",
+        "summary": "MAWM.default_lpn_disposition_TSK_TASK_DETAIL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12444",
+        "summary": "MAWM.default_putaway_TSK_TASK_DETAIL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12445",
+        "summary": "MAWM.default_sorting_TSK_TASK_DETAIL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12446",
+        "summary": "MAWM.default_inventory_management_TSK_TASK_DETAIL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12447",
+        "summary": "MAWM.default_dcshipping_TSK_TASK_DETAIL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12448",
+        "summary": "MAWM.default_vendor_VEN_VENDOR",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12449",
+        "summary": "MAWM.default_vendor_VEN_VENDOR_CONTACT",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11331",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-9987",
+    "title": "15932 - Frontier Price Management and Ordering Enhancement",
+    "column": "Work In Progress",
+    "total": 76,
+    "pending": 49,
+    "done": 27,
+    "subtasks": [
+      {
+        "key": "EDSIE-10500",
+        "summary": "businessvault_unencrypted.ctr_price_daily_dim: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10501",
+        "summary": "bw_automotive_apap.13P_subscription: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10502",
+        "summary": "bw_automotive_apap.camps_lgc_pty_peer_stores: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10503",
+        "summary": "bw_automotive_apap.camps_pty_lgc_scaling: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10504",
+        "summary": "bw_automotive_apap.CCSU_SOD_MS_2019_20: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10505",
+        "summary": "bw_automotive_apap.CCSU_SOD_NO_FLY: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10506",
+        "summary": "bw_automotive_apap.friendly_pricing_ks: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10507",
+        "summary": "bw_automotive_apap.nsorr_tap_annual_forecasts: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10508",
+        "summary": "bw_automotive_apap.sen_fishing_store_region: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10509",
+        "summary": "bw_customer_analytics_preprod.base_ctr_product_opinion_current_dim: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10510",
+        "summary": "bw_forecasting_support.combined_view: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10511",
+        "summary": "bw_npic_prod.ctr_to_ctr_distance: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10512",
+        "summary": "bw_npic_prod.ctx_camps_c444_calendar: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10513",
+        "summary": "bw_npic_prod.md_calendar_promo_weeks: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10514",
+        "summary": "EDWPRDBWMIM.EDW_InvWrkSpFIS.FIS_PRD_FCST_ERROR_DDF_DETAILS: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10515",
+        "summary": "EDW_InvWrkSpFIS.FIS_VW_INT_NEW_SKU_IND: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10516",
+        "summary": "EDWPRD.BUSINESS_SUMSUPFCT: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10517",
+        "summary": "EDWPRD.DEMAND_DUE_AT_DC_FORECAST_FCT: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10518",
+        "summary": "EDWPRD.distribution_centre_current_dim: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10519",
+        "summary": "EDWPRD.FLYER_SPACE_DIM: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10520",
+        "summary": "EDWPRD.LATEST_ORDER_OPEN_ITEM_FCT: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10521",
+        "summary": "EDWPRD.LEAD_TIME_PO_CURRENT_DIM: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10522",
+        "summary": "EDWPRD.promo_media_product_slot_current_dim: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10523",
+        "summary": "EDWPRD.shipment_type_dim: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10524",
+        "summary": "EDWPRDAWMRC.PRODUCT_CTR_CURRENT_DIM: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10525",
+        "summary": "edwprdawmrc__mdm_attributes: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10526",
+        "summary": "EDWPRDAWPRP.ADMIN_CTC.UV_P0004_SUMX_V2: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10527",
+        "summary": "EDWPRDBWAPS..JUMPSTART_DSM_RVP_LIST_2024_FINAL_V1: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10528",
+        "summary": "EDWPRDBWAPS..JUMPSTART_SKU_LIST_2024_V1: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10529",
+        "summary": "EDWPRDBWAPS..PARTYCITY_LIST_FINAL_2024_V1: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10530",
+        "summary": "EDWPRDBWFR.FIN.SF_CHANNEL: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10531",
+        "summary": "EDWPRDBWFR.FIN.SF_FINANCE_SUPERFACT: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10532",
+        "summary": "EDWPRDBWMIM.EDW_InvWrkSpFIS.FIS_PRD_FCST_ERROR_PROMO_POS_DETAILS: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10533",
+        "summary": "EDWPRDBWMIM.EDW_InvWrkSpFIS.FIS_VW_INT_INVENTORY_TIER: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10534",
+        "summary": "EDWPRDBWMIM.VW_REP_PROJECTED_PO_DETAILS: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10535",
+        "summary": "EDWPRDBWMSI.ADMIN_CTC.UDRP_PROJECTED_FILL_RATE_FOR_INBOUND_RISK: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10536",
+        "summary": "EDWPRDBWMSI.UDRP_CURRENT_DSD: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10537",
+        "summary": "EDWPRDBWMSI.UDRP_PROJ_OH: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10538",
+        "summary": "EDWPRDBWSRA.SKU_OPP_STANDING_ORDERS: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10539",
+        "summary": "ODS_PERF.AD_PLAN_EXTRACT_MS_ACCESS: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10540",
+        "summary": "OPCPPA.V_PAL_DCSKU_LEG_TRANSIT_LT: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10541",
+        "summary": "OPCPPA.V_PAL_LEG_TRANSIT_LT: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10542",
+        "summary": "OPCPPA.V_SKU_REGION_DC_CURRENT: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10543",
+        "summary": "OPCPPA.V_STORE_SKU_PERIODIC: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10544",
+        "summary": "OPCPPA.V_VENDOR_LEADTIMES: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10546",
+        "summary": "promo_unencrypted_im.print_media_dim: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10547",
+        "summary": "RAPID.SALESDETAIL_COSTAR: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10548",
+        "summary": "RAPID.SALESDOCUMENT_COSTAR: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10549",
+        "summary": "SKU_review.csv: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11964",
+    "title": "CTR Regional Pricing (Environics)",
+    "column": "Work In Progress",
+    "total": 41,
+    "pending": 41,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12318",
+        "summary": "Environics.PRIZM_Unique_License_202501_GEO",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12319",
+        "summary": "Environics.HouseholdSpend_(HHS)_2025_GEO_P2",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12320",
+        "summary": "Environics.HouseholdSpend_(HHS)_2025_GEO_P1",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12321",
+        "summary": "Environics.DemoStats_(DST)_2025_2025_GEO",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12322",
+        "summary": "Environics.PRIZM_Unique_License_202401_GEO",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12323",
+        "summary": "Environics.HouseholdSpend_(HHS)_2024_GEO_P2",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12324",
+        "summary": "Environics.HouseholdSpend_(HHS)_2024_GEO_P1",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12325",
+        "summary": "Environics.DemoStats2024_24_GEO",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12326",
+        "summary": "Environics.PRIZM_Unique_License_202301_GEO",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12327",
+        "summary": "Environics.HouseholdSpend2023_GEO_P2",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12328",
+        "summary": "Environics.HouseholdSpend2023_GEO_P1",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12329",
+        "summary": "Environics.DemoStats2023_23_GEO",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12330",
+        "summary": "Environics.PRIZM_Unique_License_202202_GEO",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12331",
+        "summary": "Environics.HouseholdSpend2022_GEO_P2",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12332",
+        "summary": "Environics.HouseholdSpend2022_GEO_P1",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12333",
+        "summary": "Environics.DemoStats2022_22_GEO",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12334",
+        "summary": "Environics.PRIZM_Unique_License_202101_GEO",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12335",
+        "summary": "Environics.HouseholdSpend2021_GEO_P2",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12336",
+        "summary": "Environics.HouseholdSpend2021_GEO_P1",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12337",
+        "summary": "Environics.DemoStats2021_21_GEO",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12338",
+        "summary": "Environics.PRIZM_Unique_License_202001_GEO",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12339",
+        "summary": "Environics.HouseholdSpend2020_GEO_P2",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12340",
+        "summary": "Environics.HouseholdSpend2020_GEO_P1",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12341",
+        "summary": "Environics.DemoStats2020_20_GEO",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12342",
+        "summary": "Environics.PRIZM_Unique_License_201901_GEO",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12343",
+        "summary": "Environics.HouseholdSpend2019_GEO_P2",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12344",
+        "summary": "Environics.HouseholdSpend2019_GEO_P1",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12345",
+        "summary": "Environics.DemoStats2019_19_GEO_P5",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12346",
+        "summary": "Environics.DemoStats2019_19_GEO_P4",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12347",
+        "summary": "Environics.DemoStats2019_19_GEO_P3",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12348",
+        "summary": "Environics.DemoStats2019_19_GEO_P2",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12349",
+        "summary": "Environics.DemoStats2019_19_GEO_P1",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12350",
+        "summary": "Environics.PRIZM5_Unique_License_201801",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12351",
+        "summary": "Environics.HouseholdSpend2018_GEO_P3",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12352",
+        "summary": "Environics.HouseholdSpend2018_GEO_P2",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12353",
+        "summary": "Environics.HouseholdSpend2018_GEO_P1",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12354",
+        "summary": "Environics.DemoStats2018_18_GEO_P5",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12355",
+        "summary": "Environics.DemoStats2018_18_GEO_P4",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12356",
+        "summary": "Environics.DemoStats2018_18_GEO_P3",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12357",
+        "summary": "Environics.DemoStats2018_18_GEO_P2",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12358",
+        "summary": "Environics.DemoStats2018_18_GEO_P1",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11994",
+    "title": "16744 - Alteryx - BI",
+    "column": "Work In Progress",
+    "total": 21,
+    "pending": 21,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12547",
+        "summary": "Store_Network_Operations.Active_Members_Customer_Data",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12548",
+        "summary": "Store_Network_Operations.Building_Type",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12549",
+        "summary": "Store_Network_Operations.Email_Capture",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12550",
+        "summary": "Store_Network_Operations.FPA_Annual_Report_IBT",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12551",
+        "summary": "Store_Network_Operations.FPA_Annual_Report_OPEX",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12552",
+        "summary": "Store_Network_Operations.FPA_Annual_Report_Sales",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12553",
+        "summary": "Store_Network_Operations.Loyalty_Data",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12554",
+        "summary": "Store_Network_Operations.Mall_Sign_Information",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12555",
+        "summary": "Store_Network_Operations.Marks_Dead_Net_Model",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12556",
+        "summary": "Store_Network_Operations.Marks_Final_Inventory_Count_Shrink_Analysis",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12557",
+        "summary": "Store_Network_Operations.Marks_Network_Prioritization_Ranking",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12558",
+        "summary": "Store_Network_Operations.Marks_Store_Network_Market_Analysis_Info",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12559",
+        "summary": "Store_Network_Operations.MC_Charge_Sales_by_Store",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12560",
+        "summary": "Store_Network_Operations.Onerous_Lease_Costs",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12561",
+        "summary": "Store_Network_Operations.Sell_Thru_by_Store",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12562",
+        "summary": "Store_Network_Operations.SNS_Data",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12563",
+        "summary": "Store_Network_Operations.SNS_R12_Monthly_Update",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12564",
+        "summary": "Store_Network_Operations.Store_Attributes",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12565",
+        "summary": "Store_Network_Operations.Store_Directory_and_District_Alignment",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12566",
+        "summary": "Store_Network_Operations.Survey_Counts_by_Store",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12567",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11615",
+    "title": "SendSuite Upgrade",
+    "column": "Work In Progress",
+    "total": 22,
+    "pending": 21,
+    "done": 1,
+    "subtasks": [
+      {
+        "key": "EDSIE-11848",
+        "summary": "SendSuite Upgrade - Accounts",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11849",
+        "summary": "SendSuite Upgrade - Addresses",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11850",
+        "summary": "SendSuite Upgrade - Carrier Services",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11851",
+        "summary": "SendSuite Upgrade - Carriers",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11852",
+        "summary": "SendSuite Upgrade - Carrier Package Types",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11875",
+        "summary": "SendSuite Upgrade - Charges",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11876",
+        "summary": "SendSuite Upgrade - Charge Base Types",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11877",
+        "summary": "SendSuite Upgrade - Charge Types",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11878",
+        "summary": "SendSuite Upgrade - Contents",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11879",
+        "summary": "SendSuite Upgrade - Cost Centers",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11880",
+        "summary": "SendSuite Upgrade - Locations",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11881",
+        "summary": "SendSuite Upgrade - Organizations",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11883",
+        "summary": "SendSuite Upgrade - Payers",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11884",
+        "summary": "SendSuite Upgrade - Payer Types",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11885",
+        "summary": "SendSuite Upgrade - Package History",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11886",
+        "summary": "SendSuite Upgrade - Packages",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11887",
+        "summary": "SendSuite Upgrade - Shipments",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11888",
+        "summary": "SendSuite Upgrade - Special Services",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11889",
+        "summary": "SendSuite Upgrade - Record Identifiers",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11890",
+        "summary": "SendSuite Upgrade - Transactional Addresses",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11891",
+        "summary": "SendSuite Upgrade - Users",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10057",
+    "title": "0016358 - Retail Fundamental project - Promo In-stock",
+    "column": "Work In Progress",
+    "total": 25,
+    "pending": 21,
+    "done": 4,
+    "subtasks": [
+      {
+        "key": "EDSIE-10188",
+        "summary": "Retail Fundamental project - Promo In-stock -FCSTNARROW",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10189",
+        "summary": "Retail Fundamental project - Promo In-stock -FNRRPT_CUSTORDER",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10190",
+        "summary": "Retail Fundamental project - Promo In-stock -FNRRPT_ITEM",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10191",
+        "summary": "Retail Fundamental project - Promo In-stock -FNRRPT_LOC",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10192",
+        "summary": "Retail Fundamental project - Promo In-stock -FNRRPT_SKU",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10193",
+        "summary": "Retail Fundamental project - Promo In-stock -FNRRPT_SOURCING",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10194",
+        "summary": "Retail Fundamental project - Promo In-stock -FNRRPT_UDT_SKU_PROJ_STATIC",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10195",
+        "summary": "Retail Fundamental project - Promo In-stock -FNRRPT_VEHICLELOAD",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10196",
+        "summary": "Retail Fundamental project - Promo In-stock -FNRRPT_VEHICLELOADLINE",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10199",
+        "summary": "Retail Fundamental project - Promo In-stock -UDT_SKU",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10582",
+        "summary": "Retail Fundamental project - Promo In-stock: FNRRPTP - FCST_WIDE",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10697",
+        "summary": "PPA - PRDPLANIB.TBL_INGATE_NOW_MF_OUTPUT: 0016358 - Retail Fundamental project",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10698",
+        "summary": "DB2 inbound system - INBOUND.V_IBOFFRT_OFFERING: 0016358 - Retail Fundamental project",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10699",
+        "summary": "DB2 inbound system - INBOUND.V_IBPKRLT_PICKUP_RQL: 0016358 - Retail Fundamental project",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10700",
+        "summary": "DB2 inbound system - INBOUND.V_IBPKRLT_PICKUP_REQ: 0016358 - Retail Fundamental project",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10701",
+        "summary": "DB2 inbound system - INBOUND.V_IBPODLT_PO_DLVRY_L: 0016358 - Retail Fundamental project",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10702",
+        "summary": "DB2 inbound system - INBOUND.V_IBPORDT_PCHSE_ORDR: 0016358 - Retail Fundamental project",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10703",
+        "summary": "DB2 inbound system - INBOUND.V_IBSHLNT_SHIP_LINE: 0016358 - Retail Fundamental project",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10704",
+        "summary": "PPA - CAPPLAN.TBL_IVR_OFFSHORE_BASEDATA: 0016358 - Retail Fundamental project",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10705",
+        "summary": "PPA - OPCPPA.V_TRAILER_TOP_MOVE: 0016358 - Retail Fundamental project",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10635",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11985",
+    "title": "14780 - FGL Franchise (One Version Service Update | CY26Q3: 10.0.48)",
+    "column": "Work In Progress",
+    "total": 20,
+    "pending": 20,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12080",
+        "summary": "SPX_D365.custtable ",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12081",
+        "summary": "SPX_D365.inventjournaltrans ",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12082",
+        "summary": "SPX_D365.inventlocation",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12083",
+        "summary": "SPX_D365.inventmodelgroup ",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12084",
+        "summary": "SPX_D365.inventsite ",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12085",
+        "summary": "SPX_D365.inventtable",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12086",
+        "summary": "SPX_D365.inventtrans",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12087",
+        "summary": "SPX_D365.pricedisctable ",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12088",
+        "summary": "SPX_D365.purchline ",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12089",
+        "summary": "SPX_D365.purchlinehistory",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12090",
+        "summary": "SPX_D365.purchtable",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12091",
+        "summary": "SPX_D365.purchtablehistory ",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12092",
+        "summary": "SPX_D365.retailperiodicdiscount ",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12093",
+        "summary": "SPX_D365.retailstoretable",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12094",
+        "summary": "SPX_D365.retailterminaltable ",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12095",
+        "summary": "SPX_D365.retailtransactionsalestrans",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12096",
+        "summary": "SPX_D365.retailtransactiontable ",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12124",
+        "summary": "SPX_D365.taxdata ",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12125",
+        "summary": "SPX_D365.vendtable ",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12126",
+        "summary": "SPX_D365.wmslocation ",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-12034",
+    "title": "Backfill to correct data gap from Data lake (Hadoop) - P2 to P4 tables",
+    "column": "Work In Progress",
+    "total": 18,
+    "pending": 18,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12481",
+        "summary": "JDA PMM - FGL.basacdee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12482",
+        "summary": "JDA PMM - FGL.prcpghee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12483",
+        "summary": "JDA PMM - FGL.basatpee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12484",
+        "summary": "JDA PMM - FGL.fgl_chnprcee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12485",
+        "summary": "JDA PMM - FGL.fgl_intent [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12486",
+        "summary": "JDA PMM - FGL.fgl_prdscdee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12487",
+        "summary": "JDA PMM - FGL.fgl_prdstcee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12488",
+        "summary": "JDA PMM - FGL.fgl_style_card [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12489",
+        "summary": "JDA PMM - FGL.orgmstee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12490",
+        "summary": "JDA PMM - FGL.prchdree [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12491",
+        "summary": "JDA PMM - FGL.prcpgcee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12492",
+        "summary": "JDA PMM - FGL.prcpgmee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12493",
+        "summary": "JDA PMM - FGL.prcpgpee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12494",
+        "summary": "JDA PMM - FGL.prddmhee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12495",
+        "summary": "JDA PMM - FGL.prdpdsee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12496",
+        "summary": "JDA PMM - FGL.trfdtlee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12497",
+        "summary": "JDA PMM - FGL.vpcmstee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12498",
+        "summary": "JDA PMM - FGL.trflddee [Backfill Enhancement]",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10914",
+    "title": "15170 - BI Tools Migration & Decommissioning ROAR/ThoughtSpot",
+    "column": "Work In Progress",
+    "total": 49,
+    "pending": 16,
+    "done": 33,
+    "subtasks": [
+      {
+        "key": "EDSIE-11601",
+        "summary": "NPP_CALENDAR : BI Tools Migration & Decommissioning ROAR/ThoughtSpot (Batch I)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11602",
+        "summary": "VESSEL_LISTING_YARDSMART : BI Tools Migration & Decommissioning ROAR/ThoughtSpot (Batch I)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11605",
+        "summary": "VENDOR_SERVICE_LEVEL : BI Tools Migration & Decommissioning ROAR/ThoughtSpot (Batch I)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11606",
+        "summary": "VENDOR_FILL_RATE : BI Tools Migration & Decommissioning ROAR/ThoughtSpot (Batch I)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11607",
+        "summary": "RA_RM_NAME : BI Tools Migration & Decommissioning ROAR/ThoughtSpot (Batch I)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11612",
+        "summary": "EXCESSONORDER : BI Tools Migration & Decommissioning ROAR/ThoughtSpot (Batch I)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11614",
+        "summary": "CTR_PROJECTED_EXCESS_INV : BI Tools Migration & Decommissioning ROAR/ThoughtSpot (Batch I)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11620",
+        "summary": "UDRP_receipts_summaries : BI Tools Migration & Decommissioning ROAR/ThoughtSpot (Batch I)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11621",
+        "summary": "SKU_PROJSO_UNIT_AND_ADLR : BI Tools Migration & Decommissioning ROAR/ThoughtSpot (Batch I) ",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11624",
+        "summary": "PRODUCT_HIERARCHY_CATCBM_NPHE : BI Tools Migration & Decommissioning ROAR/ThoughtSpot (Batch I)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11626",
+        "summary": "LATE_SCHE_ETA : BI Tools Migration & Decommissioning ROAR/ThoughtSpot (Batch I)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11631",
+        "summary": "CTR_INBOUND_VS_OUTBOUND_CAPPLAN : BI Tools Migration & Decommissioning ROAR/ThoughtSpot (Batch I)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11632",
+        "summary": "COGS_RECEIPT_TO_COVER_SO : BI Tools Migration & Decommissioning ROAR/ThoughtSpot (Batch I)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11634",
+        "summary": "FGL_WEATHER_SALES_TS : BI Tools Migration & Decommissioning ROAR/ThoughtSpot (Batch I)",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-11635",
+        "summary": "OMSL_BY_REASON : BI Tools Migration & Decommissioning ROAR/ThoughtSpot (Batch I)",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-11111",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11494",
+    "title": "14780 - FGL Franchise - BSWP Ingestion",
+    "column": "Work In Progress",
+    "total": 16,
+    "pending": 15,
+    "done": 1,
+    "subtasks": [
+      {
+        "key": "EDSIE-11696",
+        "summary": "BSWP.CloseoutEvent - FGL Franchise",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11697",
+        "summary": "BSWP.CloseoutEventDetail - FGL Franchise",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11698",
+        "summary": "BSWP.PromotionalEvent - FGL Franchise",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11699",
+        "summary": "BSWP.Banner - FGL Franchise",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11700",
+        "summary": "BSWP.CloseoutEventDetailColors - FGL Franchise",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11701",
+        "summary": "BSWP.ColorRefiner - FGL Franchise",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11702",
+        "summary": "BSWP.Product - FGL Franchise",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11703",
+        "summary": "BSWP.ProductSku - FGL Franchise",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11704",
+        "summary": "BSWP.UPC - FGL Franchise",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11705",
+        "summary": "BSWP.Season - FGL Franchise",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11706",
+        "summary": "BSWP.CloseoutEventDetailProductQty - FGL Franchise",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11707",
+        "summary": "BSWP.POHeader - FGL Franchise",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11708",
+        "summary": "BSWP.POSKUStoreDetail - FGL Franchise",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11709",
+        "summary": "BSWP.POCloseoutEvent - FGL Franchise",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11710",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-7928",
+    "title": "Value Stack",
+    "column": "Work In Progress",
+    "total": 356,
+    "pending": 12,
+    "done": 344,
+    "subtasks": [
+      {
+        "key": "EDSIE-7968",
+        "summary": "Cost Estimates Required",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-9204",
+        "summary": "Ingest data into iHub: prd.ctc.ccr.mrk_car_trans",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-9205",
+        "summary": "Ingest data into iHub: prd.ctc.ccr.spc_car_trans",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-9206",
+        "summary": "Ingest data into iHub: prd.ctc.ccr.fglf_car_trans",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-9275",
+        "summary": "Ingest data into iHub: prd.ctc.ccr.atm_car_trans",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-9276",
+        "summary": "Ingest data into iHub: prd.ctc.ccr.ctp_car_trans",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-9277",
+        "summary": "Ingest data into iHub: prd.ctc.ccr.ctr_car_trans",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-9278",
+        "summary": "Ingest data into iHub: transaction",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-9347",
+        "summary": "Ingest data into iHub: bt9000_transactions (Business Flattened Standard)",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-9348",
+        "summary": "Ingest data into iHub: bt9000_tran_item (Business Flattened Standard)",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-9349",
+        "summary": "Ingest data into iHub: bt9000_tran_gas (Business Flattened Standard)",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-8019",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11460",
+    "title": "PMM-Demand and Fulfilment Table Ingestion",
+    "column": "Work In Progress",
+    "total": 12,
+    "pending": 12,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11575",
+        "summary": "JDA Demand - Marks-SCPOMGR Marks HISTFCST",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11576",
+        "summary": "JDA Demand - Marks-SCPOMGR Marks HISTWIDE",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11577",
+        "summary": "JDA Demand - Marks-SCPOMGR Marks AVSGRAVESPARAM",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11578",
+        "summary": "JDA Demand - Marks-SCPOMGR Marks AVSGRAVESSTATS",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11579",
+        "summary": "JDA Demand - Marks-SCPOMGR Marks DFUVIEW",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11580",
+        "summary": "JDA Demand - Marks-SCPOMGR Marks FCSTWIDE",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11581",
+        "summary": "JDA Demand - Marks-SCPOMGR Marks DFU",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11583",
+        "summary": "JDA Demand - Marks-SCPOMGR Marks SKUDEMANDPARAM",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11584",
+        "summary": "JDA Demand - Marks-SCPOMGR Marks SKUDEPLOYMENTPARAM",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11585",
+        "summary": "JDA Demand - Marks-SCPOMGR Marks SKUSAFETYSTOCKPARAM",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11586",
+        "summary": "JDA Demand - Marks-SCPOMGR Marks SCHEDRCPTS",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11587",
+        "summary": "JDA Demand - Marks-SCPOMGR Marks DMDUNIT",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-12227",
+    "title": "16802 - Mark's DaiVID Promo",
+    "column": "Work In Progress",
+    "total": 10,
+    "pending": 10,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12570",
+        "summary": "Coupon Engine.coupon",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12571",
+        "summary": "Coupon Engine.coupon_business_unit_hierarchy",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12572",
+        "summary": "Coupon Engine.coupon_code",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12573",
+        "summary": "Coupon Engine.coupon_discount",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12574",
+        "summary": "Coupon Engine.coupon_limit",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12575",
+        "summary": "Coupon Engine.coupon_product_hierarchy",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12576",
+        "summary": "Coupon Engine.coupon_specific_time",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12577",
+        "summary": "Coupon Engine.coupon_usage_log_entry",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12578",
+        "summary": "Coupon Engine.translation_coupon",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12579",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-825",
+    "title": "Automotive Online Appointment - COSTAR",
+    "column": "Work In Progress",
+    "total": 15,
+    "pending": 10,
+    "done": 5,
+    "subtasks": [
+      {
+        "key": "EDSIE-9460",
+        "summary": "Ingest data into iHub: Notification",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-9461",
+        "summary": "Ingest data into iHub: ctAppointmentDetails",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-9462",
+        "summary": "Ingest data into iHub: ctAppointmentDocuments",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-9463",
+        "summary": "Ingest data into iHub: apt_Settings",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-9464",
+        "summary": "Ingest data into iHub: apt_Service",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-9466",
+        "summary": "Ingest data into iHub: apt_Confirmation",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-9468",
+        "summary": "Ingest data into iHub: MobileAndSMSMetrics_Pictures",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-9470",
+        "summary": "Ingest data into iHub: MobileAndSMSMetrics_Inspections",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-9471",
+        "summary": "Ingest data into iHub: MobileAndSMSMetrics_Documents",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-9475",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11840",
+    "title": "16362 - Merchandise Financial Planning (MFP)",
+    "column": "Work In Progress",
+    "total": 10,
+    "pending": 10,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12018",
+        "summary": "Pre-Season Operational Forecast",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12019",
+        "summary": "In-Season Operational Forecast",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12020",
+        "summary": "Annual Plan",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12021",
+        "summary": "Financial Reforecast",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12022",
+        "summary": "Operational Targets",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12023",
+        "summary": "Promo Targets",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12024",
+        "summary": "Line Review YoY",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12025",
+        "summary": "Building Block Extract",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12026",
+        "summary": "IP Forecast",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12027",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10011",
+    "title": "15932 - Frontier Price Management and Ordering Enhancement - Frontier Priority - Source to IHub Standard Ingestion",
+    "column": "Work In Progress",
+    "total": 38,
+    "pending": 10,
+    "done": 28,
+    "subtasks": [
+      {
+        "key": "EDSIE-10276",
+        "summary": "CAPPLAN.TBL_SKUDEPLOYMENT: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10277",
+        "summary": "CAPPLAN.UV_INBOUNDFCST: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10283",
+        "summary": "OPCPPA.V_TIME_SELECTION: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10284",
+        "summary": "ORDERPRD.COHEAD: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10285",
+        "summary": "ORDERPRD.COROW: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10286",
+        "summary": "OPCPPA.TBLPRODPLANMAPPING: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10287",
+        "summary": "OPCPPA.TBLTIME_SELECTION: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10288",
+        "summary": "OPCPPA.TBLDELIVERYMAPPING: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10289",
+        "summary": "PRDPLAN.WDO_GDAP_STORE: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10140",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11841",
+    "title": "16748 - EnterpriseMarts Tuning(Curated Layer Optimization)",
+    "column": "Work In Progress",
+    "total": 9,
+    "pending": 9,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11901",
+        "summary": "FGL.applied_reason -  EnterpriseMarts Tuning(Curated Layer Optimization)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11906",
+        "summary": "FGL.tax_exemption_reason_txn - EnterpriseMarts Tuning(Curated Layer Optimization)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11907",
+        "summary": "FGL.tax_exemption_reason_line_item - EnterpriseMarts Tuning(Curated Layer Optimization)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11908",
+        "summary": "FGL.retail_txn_line_item - EnterpriseMarts Tuning(Curated Layer Optimization)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11909",
+        "summary": "FGL.retail_txn_manl_discnt_reason - EnterpriseMarts Tuning(Curated Layer Optimization)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11910",
+        "summary": "FGL.retail_txn_item_manl_discnt_reason - EnterpriseMarts Tuning(Curated Layer Optimization)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11911",
+        "summary": "FGL.transaction - EnterpriseMarts Tuning(Curated Layer Optimization)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11912",
+        "summary": "FGL.transaction_link - EnterpriseMarts Tuning(Curated Layer Optimization)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11913",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11540",
+    "title": "Archive Records For PMM Tables",
+    "column": "Work In Progress",
+    "total": 9,
+    "pending": 9,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11544",
+        "summary": "Archive Records for PMM Tables - JDA PMM - Marks.ARCRCVCSH",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11545",
+        "summary": "Archive Records for PMM Tables - JDA PMM - Marks.ARCPMGHDR",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11546",
+        "summary": "Archive Records for PMM Tables - JDA PMM - Marks.ARCPMGALW",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11547",
+        "summary": "Archive Records for PMM Tables - JDA PMM - Marks.ARCPMGVQT",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11549",
+        "summary": "Archive Records for PMM Tables - JDA PMM - Marks.ARCPMGDTL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11550",
+        "summary": "Archive Records for PMM Tables - JDA PMM - Marks.ARCPMGALL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11551",
+        "summary": "Archive Records for PMM Tables - JDA PMM - Marks.ARCPMGAAL",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11552",
+        "summary": "Archive Records for PMM Tables - JDA PMM - Marks.ARCTRFHDR",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11553",
+        "summary": "Archive Records for PMM Tables - JDA PMM - Marks.ARCTRFDTL",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11536",
+    "title": "Environics Analytics Demographic Data \u2013 2025 - CSV-with-headers pattern Ingestion",
+    "column": "Work In Progress",
+    "total": 23,
+    "pending": 9,
+    "done": 14,
+    "subtasks": [
+      {
+        "key": "EDSIE-11667",
+        "summary": "Environics.ChainLocations_Canada_2025",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11668",
+        "summary": "Environics.Businesses_BXYC_GEO_2025",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11671",
+        "summary": "Environics.DaytimePop_GEO_2025",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11672",
+        "summary": "Environics.DemoStats_DST_GEO_EHY_2025",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11673",
+        "summary": "Environics.DemoStats_DST_GEO_ECY_2025",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11674",
+        "summary": "Environics.DemoStats_DST_GEO_P3Y_2025",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11676",
+        "summary": "Environics.DemoStats_DST_GEO_P5Y_2025",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11688",
+        "summary": "Environics.ShoppingCentres_SCC_2025",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11690",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11970",
+    "title": "Backfill to correct data gap from Data lake (Hadoop) - P1 tables",
+    "column": "Work In Progress",
+    "total": 9,
+    "pending": 9,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12110",
+        "summary": "JDA PMM - FGL.cstmstee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12111",
+        "summary": "JDA PMM - FGL.pmgvqtee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12112",
+        "summary": "JDA PMM - FGL.pmghdree [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12113",
+        "summary": "JDA PMM - FGL.pmgdtlee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12114",
+        "summary": "JDA PMM - FGL.trfhdree [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12115",
+        "summary": "JDA PMM - FGL.invbalee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12116",
+        "summary": "JDA PMM - FGL.rcvssdee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12117",
+        "summary": "JDA PMM - FGL.rcvcshee [Backfill Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12118",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-9981",
+    "title": "Customer And Loyalty Data Asset & Capability Roadmap",
+    "column": "Work In Progress",
+    "total": 9,
+    "pending": 8,
+    "done": 1,
+    "subtasks": [
+      {
+        "key": "EDSIE-11744",
+        "summary": "Host Capture (Credit Settlement).atm_car_trans (Historical Loads)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11745",
+        "summary": "Host Capture (Credit Settlement).spc_car_trans (Historical Loads)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11746",
+        "summary": "Host Capture (Credit Settlement).prs_car_trans (Historical Loads)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11747",
+        "summary": "Host Capture (Credit Settlement).mrk_car_trans (Historical Loads)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11748",
+        "summary": "Host Capture (Credit Settlement).fglf_car_trans (Historical Loads)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11749",
+        "summary": "Host Capture (Credit Settlement).ctr_car_trans (Historical Loads)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11750",
+        "summary": "Host Capture (Credit Settlement).ctp_car_trans (Historical Loads)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10615",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-8112",
+    "title": "0015543 - Maximo migration to MAS (Maximo 8.0)",
+    "column": "Work In Progress",
+    "total": 9,
+    "pending": 8,
+    "done": 1,
+    "subtasks": [
+      {
+        "key": "EDSIE-10046",
+        "summary": "Ingest data into iHub: WP Labor",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10600",
+        "summary": "15543 - Maximo Migration to MAS (Maximo 8.0): Asset",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10601",
+        "summary": "15543 - Maximo Migration to MAS (Maximo 8.0): Calendar",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10602",
+        "summary": "15543 - Maximo Migration to MAS (Maximo 8.0): Labor",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10603",
+        "summary": "15543 - Maximo Migration to MAS (Maximo 8.0): Labtrans",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10604",
+        "summary": "15543 - Maximo Migration to MAS (Maximo 8.0): Reschedule",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10605",
+        "summary": "15543 - Maximo Migration to MAS (Maximo 8.0): WO",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-9888",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-5026",
+    "title": "BI Tools Migration & Decommissioning (ROAR)",
+    "column": "Work In Progress",
+    "total": 120,
+    "pending": 8,
+    "done": 112,
+    "subtasks": [
+      {
+        "key": "EDSIE-11339",
+        "summary": "Ingest data into iHub: RSLDSMEE",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-11340",
+        "summary": "Ingest data into iHub: VPCRTVEE",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-11341",
+        "summary": "Ingest data into iHub: store_order_cancel_adjust",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-11342",
+        "summary": "Ingest data into iHub: strmsdex (Wave 2)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11343",
+        "summary": "Ingest data into iHub: Channel (CFCHANT) (Wave 2)",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-8373",
+        "summary": "Ingest data into iHub: RSLFMDEE",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-8381",
+        "summary": "Ingest data into iHub: PMGNPREE",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-6341",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11616",
+    "title": "14780 - FGL Franchise",
+    "column": "Work In Progress",
+    "total": 8,
+    "pending": 8,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11638",
+        "summary": "D365 Upgrade.vendtable",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11639",
+        "summary": "D365 Upgrade.taxdata",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11640",
+        "summary": "D365 Upgrade.pricedisctable",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11641",
+        "summary": "D365 Upgrade.inventtable",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11642",
+        "summary": "D365 Upgrade.inventlocation",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11643",
+        "summary": "D365 Upgrade.inventblocking",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11644",
+        "summary": "D365 Upgrade.hcmtitle",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11645",
+        "summary": "D365 Upgrade.custtable",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-12502",
+    "title": "16620 - Sterling DOM Migration",
+    "column": "Work In Progress",
+    "total": 7,
+    "pending": 7,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12514",
+        "summary": "yfs_order_line_h [enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12515",
+        "summary": "yfs_order_line [enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12516",
+        "summary": "yfs_order_header_h [enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12517",
+        "summary": "YFS_ORDER_HEADER [enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12518",
+        "summary": "YFS_ORDER_LINE_SCHEDULE_H [enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12519",
+        "summary": "YFS_ORDER_LINE_SCHEDULE [enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12520",
+        "summary": "YFS_RES_POOL [enhancement]",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11937",
+    "title": "16614 - SendSuite Upgrade - Shipping 360 Ingestion",
+    "column": "Work In Progress",
+    "total": 7,
+    "pending": 7,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12028",
+        "summary": "Shipping_360.S360_Shipments",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12037",
+        "summary": "Shipping_360.S360_Parcels",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12038",
+        "summary": "Shipping_360.S360_Rates",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12039",
+        "summary": "Shipping_360.S360_Items",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12040",
+        "summary": "Shipping_360.S360_PackagesHistory",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12041",
+        "summary": "Shipping_360.S360_Shipment_Status_Updates",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12042",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-9980",
+    "title": "15823 - CTP Rebranding",
+    "column": "Work In Progress",
+    "total": 10,
+    "pending": 7,
+    "done": 3,
+    "subtasks": [
+      {
+        "key": "EDSIE-10155",
+        "summary": "Ingest data into iHub: BT9000_Suncor_transaction",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10156",
+        "summary": "Ingest data into iHub: BT9000_Suncor_tran_gas",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10157",
+        "summary": "Ingest data into iHub: BT9000_Suncor_tran_item",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10158",
+        "summary": "Ingest data into iHub: PJ_Suncor_Sales_Transactions",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10159",
+        "summary": "Ingest data into iHub: PJ_Suncor_Sales_Item_Transactions",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10160",
+        "summary": "Ingest data into iHub: PJ_Suncor_Fuel_Transactions",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10164",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-12503",
+    "title": "16750 - MessageWay to Sterling File Gateway Phase 2 - IA327-056 ",
+    "column": "Work In Progress",
+    "total": 6,
+    "pending": 6,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12587",
+        "summary": "Outbound data extract from iHub.iHub_Transaction_Detail_Pull",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12588",
+        "summary": "Outbound data extract from iHub.iHub_Redemption_Pull",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12589",
+        "summary": "Outbound data extract from iHub.iHub_Customer_Pull",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12590",
+        "summary": "Outbound data extract from iHub.iHub_base_ctr_product_dim",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12591",
+        "summary": "Outbound data extract from iHub.iHub_Transaction_Pull",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12592",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11837",
+    "title": "Frontier 5-Digit Deal & Orig Txn (ingestion)",
+    "column": "Work In Progress",
+    "total": 6,
+    "pending": 6,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12045",
+        "summary": "Frontier - CTR.ctr_sales_header_record",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12062",
+        "summary": "Frontier - CTR.ctr_sales_detail_record",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12063",
+        "summary": "Frontier - CTR.ctr_sales_tender_record",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12064",
+        "summary": "Frontier - CTR.sales_activity",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12065",
+        "summary": "Frontier - CTR.sales_recovery_activity",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12066",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10029",
+    "title": "15823 - CTP Rebranding",
+    "column": "Work In Progress",
+    "total": 6,
+    "pending": 6,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-10895",
+        "summary": "BI Report Development Support",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10992",
+        "summary": "BI Report Development Support",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11276",
+        "summary": "BI Report Development Support",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10123",
+        "summary": "Signoff",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10991",
+        "summary": "Signoff",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11275",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10712",
+    "title": "16214 - Fulfillment KTLO (Balloon Order)",
+    "column": "Work In Progress",
+    "total": 6,
+    "pending": 6,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11115",
+        "summary": "SAP Commerce Cloud (CCv2) - CTC CCV2.CtcAppointmentWeekDayConfiguration: Fulfilment KTLO",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11116",
+        "summary": "CCV2.CtcAppointmentWeekdayExceptionalConfiguration: Fulfilment KTLO",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11117",
+        "summary": "SAP Commerce Cloud (CCv2) - CTC.store_appointment_config_full_report: Fulfilment KTLO",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-11467",
+        "summary": "JSON report STORE_APPOINTMENT_CONFIG_WEEKDAY_UPDATE",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11468",
+        "summary": "JSON report STORE_APPOINTMENT_CONFIG_EXCEPTIONAL_DATE_DELETE",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11118",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-12012",
+    "title": "16354 - Shipment Monitor Removal",
+    "column": "Work In Progress",
+    "total": 7,
+    "pending": 6,
+    "done": 1,
+    "subtasks": [
+      {
+        "key": "EDSIE-12359",
+        "summary": "IMI Advanced Order Management (AOM) - CTR.CZCORDISCREPANCY",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12360",
+        "summary": "IMI Advanced Order Management (AOM) - CTR.CZASNREJECTION",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12361",
+        "summary": "IMI Advanced Order Management (AOM) - CTR.CZASNCONTAINERS",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12362",
+        "summary": "IMI Advanced Order Management (AOM) - CTR.CZASNLINES",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12364",
+        "summary": "IMI Advanced Order Management (AOM) - CTR.CZASN",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12365",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11653",
+    "title": "16362 - Merchandise Financial Planning (MFP)",
+    "column": "Work In Progress",
+    "total": 6,
+    "pending": 6,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11660",
+        "summary": "Manual Flat File.ALM - 16362-Merchandise Financial Planning ",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11661",
+        "summary": "Manual Flat File.Line Review - 16362-Merchandise Financial Planning ",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11662",
+        "summary": "Manual Flat File.IPM Building Blocks - 16362-Merchandise Financial Planning",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11663",
+        "summary": "Manual Flat File.Promo Return - 16362-Merchandise Financial Planning",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11664",
+        "summary": "Manual Flat File.Margin Forecast - 16362-Merchandise Financial Planning",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11665",
+        "summary": "Sign off",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10028",
+    "title": "15823 - CTP Rebranding",
+    "column": "Work In Progress",
+    "total": 6,
+    "pending": 6,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-10904",
+        "summary": "BI Report Development Support",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10990",
+        "summary": "BI Report Development Support",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11274",
+        "summary": "BI Report Development Support",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10122",
+        "summary": "Signoff",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10989",
+        "summary": "Signoff",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11273",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11780",
+    "title": "14780 - FGL Franchise",
+    "column": "Work In Progress",
+    "total": 6,
+    "pending": 6,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11968",
+        "summary": "FGL Franchise - BSWP.POProductSummary",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11969",
+        "summary": "FGL Franchise - BSWP.POReceiptDetail",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11973",
+        "summary": "FGL Franchise - BSWP.POShipDetail",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11974",
+        "summary": "FGL Franchise - BSWP.POSKUSummary",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11975",
+        "summary": "FGL Franchise - BSWP.ASNHeader",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11976",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-3386",
+    "title": "Loyalty Customer Universe - BazaarVoice",
+    "column": "Work In Progress",
+    "total": 10,
+    "pending": 6,
+    "done": 4,
+    "subtasks": [
+      {
+        "key": "EDSIE-11461",
+        "summary": "Ingest data into IHub: Bazaarvoice - CTR.customer_ctr_digital",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11462",
+        "summary": "Ingest data into IHub: Bazaarvoice - CTR.customer_marks_retail",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11463",
+        "summary": "Ingest data into IHub: Bazaarvoice - CTR.customer_sportchek",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11464",
+        "summary": "Ingest data into IHub: Bazaarvoice - CTR.customer_sports_experts",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-4077",
+        "summary": "Ingest data into iHub: Bazaarvoice - CTR.canadiantire_ratings",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-4026",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10583",
+    "title": "Integrated Planning Project (16362) - SKU Projection",
+    "column": "Work In Progress",
+    "total": 6,
+    "pending": 5,
+    "done": 1,
+    "subtasks": [
+      {
+        "key": "EDSIE-10669",
+        "summary": "OPC_Planning_Performance_CTR-TBLPA_SCHD_RCPT_B: 16362 - Integrated Planning Project (SIM2.0)",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10671",
+        "summary": "OPC_Planning_Performance_CTR-TBLDFU2SKU_ST5_B: 16362 - Integrated Planning Project (SIM2.0)",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10672",
+        "summary": "OPC_Planning_Performance_CTR-V_MIM_TBLSPROJ_CAPPLAN: 16362 - Integrated Planning Project (SIM2.0)",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10673",
+        "summary": "OPC_Planning_Performance_CTR-JOD0214D_SCPO_CUR.txt: 16362 - Integrated Planning Project (SIM2.0)",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10632",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-4267",
+    "title": "SAS Cloud Migration",
+    "column": "Work In Progress",
+    "total": 164,
+    "pending": 5,
+    "done": 159,
+    "subtasks": [
+      {
+        "key": "EDSIE-6667",
+        "summary": "Ingest data into iHub: customer_universe_all_inclusive",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-6682",
+        "summary": "Ingest data into iHub: bt9000_transactions",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-6683",
+        "summary": "Ingest data into iHub: bt9000_tran_item",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-6684",
+        "summary": "Ingest data into iHub: bt9000_tran_gas",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-6561",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-8034",
+    "title": "Value Stack - BIDM",
+    "column": "Work In Progress",
+    "total": 5,
+    "pending": 5,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-8035",
+        "summary": "Value Stack - Cost estimate required",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-9948",
+        "summary": "Dev",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-9949",
+        "summary": "QA",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-9950",
+        "summary": "Prod",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-9474",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-9853",
+    "title": "Service Shop Data Ingestion - Electronic Work Order System",
+    "column": "Work In Progress",
+    "total": 5,
+    "pending": 5,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-10881",
+        "summary": "fPOS - FGL.Workorder: Service Shop Data Ingestion - Electronic Work Order System",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10882",
+        "summary": "fPOS - FGL.Service: Service Shop Data Ingestion - Electronic Work Order System",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10883",
+        "summary": "fPOS - FGL.applied_service: Service Shop Data Ingestion - Electronic Work Order System",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10884",
+        "summary": "fPOS - FGL.retail_item: Service Shop Data Ingestion - Electronic Work Order System",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10647",
+        "summary": "signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11348",
+    "title": "16313 - Triangle Value Prop Platform Enhancements (Project Grizzly) - iHub Ingestion",
+    "column": "Work In Progress",
+    "total": 6,
+    "pending": 5,
+    "done": 1,
+    "subtasks": [
+      {
+        "key": "EDSIE-11471",
+        "summary": "16313 - Triangle Value Prop Platform Enhancements : REF_LOYALTY_FUNDED_BY",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11473",
+        "summary": "16313 - Triangle Value Prop Platform Enhancements: LOYALTY_ORIGIN_SOURCE",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11474",
+        "summary": "16313 - Triangle Value Prop Platform Enhancements : REF_LOYALTY_CREDT_BONUS_TIER_RANGE",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11475",
+        "summary": "16313 - Triangle Value Prop Platform Enhancements : REF_LOYALTY_BONUS_TYPE_MAPPING",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11476",
+        "summary": "16313 - Triangle Value Prop Platform Enhancements : REF_LOYALTY_BANNER_XREF",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11003",
+    "title": "FGL Franchise Data Mart",
+    "column": "Work In Progress",
+    "total": 4,
+    "pending": 4,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11425",
+        "summary": "FGL Franchise Data D365 Set 2",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11426",
+        "summary": "FGL Franchise Data D365 Set 1",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11427",
+        "summary": "FGL Franchise Data D365 Set 3",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11428",
+        "summary": "Sign Off",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-3385",
+    "title": "14855 - Attribution, Viz, Perso & Data",
+    "column": "Work In Progress",
+    "total": 4,
+    "pending": 4,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-4073",
+        "summary": "Ingest data into iHub: Vision Critical (SPARQ) - CTR.Customer_Profile",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-4074",
+        "summary": "Ingest data into iHub: Vision Critical (SPARQ) - CTR.Customer_loyaltyanalytics_survey",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-4075",
+        "summary": "Ingest data into iHub: Vision Critical (SPARQ) - CTR.Customer_sentiment_survey",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-4027",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11657",
+    "title": "16275 - ThoughtSpot",
+    "column": "Work In Progress",
+    "total": 5,
+    "pending": 4,
+    "done": 1,
+    "subtasks": [
+      {
+        "key": "EDSIE-11719",
+        "summary": "Manual Flat File.sku_projection - ThoughtSpot",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11826",
+        "summary": "Manual Flat File.DEMAND_FORECAST_WAREHOUSE - ThoughtSpot",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11828",
+        "summary": "Source.product_replenishment - ThoughtSpot",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11720",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-12254",
+    "title": "16803 - CTR Regional Pricing",
+    "column": "Work In Progress",
+    "total": 4,
+    "pending": 4,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12308",
+        "summary": "Clear Demand.daily_raw_all_comp_match_data",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12309",
+        "summary": "Clear Demand.daily_regional_comp_data",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12310",
+        "summary": "Clear Demand.daily_downstream_comp_data",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12462",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11787",
+    "title": "Regional Pricing",
+    "column": "Work In Progress",
+    "total": 4,
+    "pending": 4,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12056",
+        "summary": "Data Model Labs.aame002_cust_seg - Regional Pricing",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12057",
+        "summary": "gis.CTC_CATCHMENT_AREAS_WALKOVER_DA - Regional Pricing",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12058",
+        "summary": "gis.CTC_MARKET_GEOGRAPHY - Regional Pricing",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12059",
+        "summary": "DOMO.CTR_Channel_Spend_Data - Regional Pricing",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11221",
+    "title": "15575 - CTR Auto \u2013 COSTAR 5.6 Version Upgrade (for iHub)",
+    "column": "Work In Progress",
+    "total": 9,
+    "pending": 4,
+    "done": 5,
+    "subtasks": [
+      {
+        "key": "EDSIE-11367",
+        "summary": "COSTAR - CTR.customer: 15575 - CTR Auto \u2013 COSTAR 5.6 Version Upgrade",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11368",
+        "summary": "COSTAR - CTR.cov.ctAppointmentDocuments: 15575 - CTR Auto \u2013 COSTAR 5.6 Version Upgrade",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11371",
+        "summary": "COSTAR - CTR.salesdocument_costar: 15575 - CTR Auto \u2013 COSTAR 5.6 Version Upgrade",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11373",
+        "summary": "COSTAR - CTR.lostsale_costar: 15575 - CTR Auto \u2013 COSTAR 5.6 Version Upgrade",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-5120",
+    "title": "P44 Yard Management System - Ingestion",
+    "column": "Work In Progress",
+    "total": 10,
+    "pending": 4,
+    "done": 6,
+    "subtasks": [
+      {
+        "key": "EDSIE-7949",
+        "summary": "Ingest data into iHub: YardUserActivity",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-7950",
+        "summary": "Ingest data into iHub: WaveShipment",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-7951",
+        "summary": "Ingest data into iHub: Wave",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-7906",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10941",
+    "title": "15938 - Alteryx Server Migration Project",
+    "column": "Work In Progress",
+    "total": 4,
+    "pending": 4,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11074",
+        "summary": "JDA PMM - Marks.prdpdmee: Alteryx Server Migration",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11076",
+        "summary": "JDA PMM - Marks.pmgstscd: Alteryx Server Migration",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11077",
+        "summary": "JDA PMM - Marks.arcrcvssd: Alteryx Server Migration",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11075",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10170",
+    "title": "15932 - Frontier Price Management and Ordering Enhancement - Frontier Very High Priority IHub Ingestion",
+    "column": "Work In Progress",
+    "total": 19,
+    "pending": 4,
+    "done": 15,
+    "subtasks": [
+      {
+        "key": "EDSIE-10742",
+        "summary": "Manual Flat File - base_ctc_cpt_forecast_fct: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10743",
+        "summary": "bw_automotive_apap.13P_subscription: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10746",
+        "summary": "EDWPRDBWAPS..JUMPSTART_DSM_RVP_LIST_2024_FINAL_V1: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10638",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11361",
+    "title": "15170 - BI Tools Migration & Decommissioning ROAR",
+    "column": "Work In Progress",
+    "total": 12,
+    "pending": 4,
+    "done": 8,
+    "subtasks": [
+      {
+        "key": "EDSIE-11392",
+        "summary": "ctc_logistics_encrypted_raw.standing_orders : BI Tools Migration and Decommissioning - ROAR (Batch II)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11395",
+        "summary": " merch_comp_data_history : BI Tools Migration and Decommissioning - ROAR (Batch II)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11594",
+        "summary": "Source.IA165A_PLANARR_DAILY_ETL_APAP : BI Tools Migration and Decommissioning - ROAR (Batch 3)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11595",
+        "summary": "Source.USCFR850_dc_sku_ref : BI Tools Migration and Decommissioning - ROAR (Batch 3)",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11938",
+    "title": "Frontier 5-Digit Deal & Orig Txn (historical load) - Ingestion",
+    "column": "Work In Progress",
+    "total": 4,
+    "pending": 4,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12067",
+        "summary": "Frontier - CTR.ctr_sales_header_record_txn_id_hist",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12068",
+        "summary": "Frontier - CTR.ctr_sales_detail_record_deal_hist",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12069",
+        "summary": "Frontier - CTR.ctr_sales_detail_record_original_txn_id_hist",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12070",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11484",
+    "title": "15823 - CTP Rebranding",
+    "column": "Work In Progress",
+    "total": 4,
+    "pending": 4,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11571",
+        "summary": "15823 - CTP Rebranding : Suncor.bt9000_transaction [Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11572",
+        "summary": "15823 - CTP Rebranding : Suncor.bt9000_fuel [Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11573",
+        "summary": "15823 - CTP Rebranding : Suncor.bt9000_item [Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11574",
+        "summary": "15823 - CTP Rebranding : Suncor.bt9000_card_details [Enhancement]",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11995",
+    "title": "16317 - RBC Partnership",
+    "column": "Work In Progress",
+    "total": 3,
+    "pending": 3,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12366",
+        "summary": "Hadoop Data Lake.Link_TBD",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12367",
+        "summary": "Hadoop Data Lake.Delink_TBD",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12368",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11486",
+    "title": "16598 - Dynamic Dispatch - IHub Ingestion",
+    "column": "Work In Progress",
+    "total": 3,
+    "pending": 3,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11729",
+        "summary": "Dynamic Dispatch - IHub Ingestion - Yard Management System (YMS).shipment_dispatch",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11730",
+        "summary": "Dynamic Dispatch - IHub Ingestion - Yard Management System (YMS).driver_dispatch",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11731",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11943",
+    "title": "iHub Tables for Competitive Mapping Data",
+    "column": "Work In Progress",
+    "total": 3,
+    "pending": 3,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12214",
+        "summary": "Manual flat file.Fineline_Rankings_Data",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12215",
+        "summary": "Manual flat file.SKU_Ranking_Overrides_Data",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12216",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11652",
+    "title": "5449 - CTR - AMS Store Support (Dealer Shared)",
+    "column": "Work In Progress",
+    "total": 3,
+    "pending": 3,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11842",
+        "summary": "COSTAR - CTR - StoreData.EcommOrder - AMS Store Support (Dealer Shared)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11843",
+        "summary": "COSTAR - CTR - StoreData.RawAppointment -  AMS Store Support (Dealer Shared)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11844",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11735",
+    "title": "iHub Tables for Competitive Pricing Data",
+    "column": "Work In Progress",
+    "total": 4,
+    "pending": 3,
+    "done": 1,
+    "subtasks": [
+      {
+        "key": "EDSIE-12120",
+        "summary": "Clear Demand.daily_downstream_comp_data - Competitive Pricing Data",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12121",
+        "summary": "Clear Demand.daily_regional_comp_data - Competitive Pricing Data",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12122",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11588",
+    "title": "Gold Synapse Azure Curated",
+    "column": "Work In Progress",
+    "total": 3,
+    "pending": 3,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11713",
+        "summary": "Medallia (CX) - CTC.ctc_normalized_digital_responses - Gold Synapse Azure Curated",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11714",
+        "summary": "Medallia (CX) - CTC.ctc_normalized_responses\u2028- Gold Synapse Azure Curated",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11715",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-7833",
+    "title": "P44 Yard Management System - BIDM",
+    "column": "Work In Progress",
+    "total": 5,
+    "pending": 3,
+    "done": 2,
+    "subtasks": [
+      {
+        "key": "EDSIE-9880",
+        "summary": "QA",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-9881",
+        "summary": "Prod",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-9416",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10142",
+    "title": "Data in Action Customer Sentiment ",
+    "column": "Work In Progress",
+    "total": 3,
+    "pending": 3,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-10471",
+        "summary": "survey_questions: Data in Action Customer Sentiment",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10472",
+        "summary": "digital_survey_questions: Data in Action Customer Sentiment",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10637",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10736",
+    "title": "15932 - Frontier Price Management and Ordering Enhancement - Retail Fundamentals Ingestion (6 Manual Ingestions)",
+    "column": "Work In Progress",
+    "total": 7,
+    "pending": 3,
+    "done": 4,
+    "subtasks": [
+      {
+        "key": "EDSIE-10813",
+        "summary": "bw_automotive_apap.13P_subscription: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10816",
+        "summary": "EDWPRDBWAPS.JUMPSTART_DSM_RVP_LIST_2024_FINAL_V1: 15932 - Frontier Price Management and Ordering Enhancement",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10819",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-9982",
+    "title": "15364 - CTR Dealer Dashboard Sustainment (App Supt\u2013Dlr Sh)",
+    "column": "Work In Progress",
+    "total": 3,
+    "pending": 3,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-10101",
+        "summary": "15364 - CTR Dealer Dashboard Sustainment: LOCKERSTATUSREPORT",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10102",
+        "summary": "15364 - CTR Dealer Dashboard Sustainment: pickup_orders",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10104",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11449",
+    "title": "16313 - Triangle Value Prop Platform Enhancements (B39B JSON Ingestion)",
+    "column": "Work In Progress",
+    "total": 4,
+    "pending": 3,
+    "done": 1,
+    "subtasks": [
+      {
+        "key": "EDSIE-11726",
+        "summary": "Loyalty Management System - CTC.B39B_csv - Triangle Value Prop Platform Enhancements",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11727",
+        "summary": "Loyalty Management System - CTC.B39B_JSON - Triangle Value Prop Platform Enhancements",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11728",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11755",
+    "title": "Service Shop Online Appointment Booking - Coconut API Data Ingestion",
+    "column": "Work In Progress",
+    "total": 3,
+    "pending": 3,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11858",
+        "summary": "Attendees - Coconut API Data Ingestion",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11859",
+        "summary": "Availability_Block_Services - Coconut API Data Ingestion",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11860",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10608",
+    "title": "Integrated Planning Project (16362) - DDF (Dealer Demand Forecast)",
+    "column": "Work In Progress",
+    "total": 3,
+    "pending": 3,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-10667",
+        "summary": "IA186_DEMAND_FORECAST_DAS_EDW.txt: 16362 - Integrated Planning Project (SIM2.0)",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10668",
+        "summary": " EDWPRDSTAG..FNR_CLASSIFICATION: 16362 - Integrated Planning Project (SIM2.0)",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10633",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-12286",
+    "title": "Triangle Fraud Mitigation (Fortifying Loyalty)",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12528",
+        "summary": " Loyalty Cloud Services - CTC.POS_to_ESB_Transaction_and_Verification_Log",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12529",
+        "summary": "Loyalty Cloud Services - CTC.Shared_Secret_Lifecycle_Telemetry",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10182",
+    "title": "Alteryx Migration Project (Marks Commercial)",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-10238",
+        "summary": "Mark's Commercial AXDB.dbo.custtable: Alteryx Server Migration",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10641",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-12050",
+    "title": "16643 - Subsidized Ship to Home (Ingestion)",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12479",
+        "summary": "SAP Commerce Cloud (CCv2) - CTC.commercecloud_orderevents [Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12480",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10184",
+    "title": "Alteryx Migration project (Marks Commercial)",
+    "column": "Prioritized",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-10410",
+        "summary": "D365 Marks Commercial Data - AXDB.dbo.commissionsalesgroup: Alteryx Server Migration",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10643",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10183",
+    "title": "Alteryx Migration (Marks Commercial)",
+    "column": "Prioritized",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-10696",
+        "summary": "axdb.dbo.UXC_CUSTCOMPANYTABLE: Alteryx Server Migration",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10642",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10595",
+    "title": "15938 - Alteryx Server Migration Project (Marks Commercial)",
+    "column": "Prioritized",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-10723",
+        "summary": "AXDB.dbo.DIRPARTYTABLE: Alteryx Server Migration",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10724",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11972",
+    "title": "16744 - Alteryx - BI (Marks Commercial)",
+    "column": "Prioritized",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12580",
+        "summary": "AXDB.dbo.DIRORGANIZATION: Alteryx Server Migration",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12581",
+        "summary": "AXDB.dbo.COMPANYINFO: Alteryx Server Migration",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11948",
+    "title": "16744 - Alteryx - BI",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12568",
+        "summary": "Century VMS.FGD_PUM_Activity",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12569",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-12283",
+    "title": "16502 - Vendor Direct \u2013 Ship to Home (CCV2 Ingestion)",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12543",
+        "summary": "SAP Commerce Cloud (CCv2) - CTC.ctc_ecomm_odp_sfs_order_item [Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12544",
+        "summary": "SAP Commerce Cloud (CCv2) - CTC.ctc_ecomm_odp_order_item [Enhancement]",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10631",
+    "title": "16313 - Triangle Value Prop Platform Enhancements (Project Grizzly) - Curation",
+    "column": "Prioritized",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11346",
+        "summary": "Cost Estimation for BIDM",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11589",
+        "summary": "Cost Estimation for BIDM",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11835",
+    "title": "16460 - Data Orchestration - CDP",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11914",
+        "summary": "Adobe Experience Platform (AEP) - CTC.RTCDP - (Data Orchestration - CDP)",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11915",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11928",
+    "title": "Gold Synapse Azure Curated",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12071",
+        "summary": "FPOS - FGL.applied_reason_property_value_enhanced",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12072",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11791",
+    "title": "MOSaiC Micro-Occasion Engine",
+    "column": "Work In Progress",
+    "total": 5,
+    "pending": 2,
+    "done": 3,
+    "subtasks": [
+      {
+        "key": "EDSIE-11897",
+        "summary": "occasions_always_on - MOSaiC Micro-Occasion Engine",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11963",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-12218",
+    "title": "16362 - Merchandise Financial Planning (MFP)",
+    "column": "Work In Progress",
+    "total": 3,
+    "pending": 2,
+    "done": 1,
+    "subtasks": [
+      {
+        "key": "EDSIE-12376",
+        "summary": "MFP.in_season_operational_fcst [Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12377",
+        "summary": "MFP.pre_season_operational_fcst [Enhancement]",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-12055",
+    "title": "16643 - Subsidized Ship to Home",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12373",
+        "summary": "SAP Commerce Cloud (CCv2) - CTC.ctc_ecomm_odp_sfs_shipment_package [Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12374",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11957",
+    "title": "16780 - DaiVID Continuous Delivery",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12316",
+        "summary": "DaiVID.pbi_pricing_scenario",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12317",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10948",
+    "title": "Back In Stock Alerts",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11349",
+        "summary": "CCV2 (SAP Commerce/Hybris): Back In Stock Alerts",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11350",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10880",
+    "title": "13525 - Yard Management System (YMS)",
+    "column": "Work In Progress",
+    "total": 3,
+    "pending": 2,
+    "done": 1,
+    "subtasks": [
+      {
+        "key": "EDSIE-11386",
+        "summary": "base_ctc_yard_user_activity_fct: 13525 - Yard Management System (YMS)",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-11388",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10596",
+    "title": "15938 - Alteryx Server Migration Project",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12232",
+        "summary": "ctfs_acxiom_encrypted_raw.mrk_car_trans",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11352",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10721",
+    "title": "15938 - Alteryx Server Migration Project",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11072",
+        "summary": "JDA PMM - Marks.INVSH4EE: Alteryx Server Migration",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11073",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10719",
+    "title": "15938 - Alteryx Server Migration Project",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11070",
+        "summary": "JDA PMM - Marks.RTVSTSCD: Alteryx Server Migration",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11071",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10717",
+    "title": "15938 - Alteryx Server Migration Project",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11068",
+        "summary": "JDA PMM - Marks.RTVTYPCD: Alteryx Server Migration",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11069",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10678",
+    "title": "15938 - Alteryx Server Migration Project",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11067",
+        "summary": "JDA Fulfillment - Marks.item: Alteryx Server Migration",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10787",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10677",
+    "title": "15938 - Alteryx Server Migration Project",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11066",
+        "summary": "JDA Fulfillment - Marks.SKU: Alteryx Server Migration",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10786",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10675",
+    "title": "15938 - Alteryx Server Migration Project",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11048",
+        "summary": "JDA Fulfillment - Marks.sourcing: Alteryx Server Migration",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10784",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10836",
+    "title": "Robson -  Add \u201cCompetitor Priority\u201d column in ThoughtSpot data source",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11108",
+        "summary": "Robson - Add \u201cCompetitor Priority\u201d column in ThoughtSpot data source: Project Robson",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-11109",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11264",
+    "title": "16385 - Enterprise PPE",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11977",
+        "summary": " Enterprise PPE  -  Maestro - CTC.maestro_multibuy_offers [Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-11978",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-12014",
+    "title": "16460 - Data Orchestration - CDP",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12108",
+        "summary": "  Adobe Experience Platform (AEP) - CTC.Contact_Interaction_History [Enhancement]",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12109",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-9943",
+    "title": "Voice of Customers - iHub Ingestion",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-10107",
+        "summary": "Ingest data into iHub: Medallia (CX) - CTC.ctc_survey_contacts",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-10108",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11617",
+    "title": "OneTrust Privacy Preference Center",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12076",
+        "summary": "OneTrust.Consent_Preferences ",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-12077",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-9822",
+    "title": "15364 - CTR Dealer Dashboard Sustainment (App Supt\u2013Dlr Sh)",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-10103",
+        "summary": "Ingest data into iHub: FRONTIERRETURNS",
+        "status": "IN PROGRESS"
+      },
+      {
+        "key": "EDSIE-9890",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-8806",
+    "title": "DayForce Data Ingestion for Mark's & Sportchek",
+    "column": "Work In Progress",
+    "total": 7,
+    "pending": 2,
+    "done": 5,
+    "subtasks": [
+      {
+        "key": "EDSIE-10210",
+        "summary": "DayForce - Dayforce_Punch (Marks): DayForce Data Ingestion for Mark's & Sportchek",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10646",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-7902",
+    "title": "iHub Ingestion of 0413 Historical Line Review Extract",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 2,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-10864",
+        "summary": "Manual Flat File - base_ctc_cpt_forecast_fct: 0413 Historical Line Review Extract",
+        "status": "TO DO"
+      },
+      {
+        "key": "EDSIE-10865",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-12540",
+    "title": "17150 - E2E Perso - Customer Intelligence",
+    "column": "Work In Progress",
+    "total": 1,
+    "pending": 1,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12582",
+        "summary": "E2E Perso.Customer Intelligence [Delta Share]",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-12264",
+    "title": "16307 - Epsilon Enhancements & AI Enablement",
+    "column": "Work In Progress",
+    "total": 1,
+    "pending": 1,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12545",
+        "summary": "Loyalty Bonus Manager.CTC_P_BONUSCLASSIFICATION",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10027",
+    "title": "15823 - CTP Rebranding",
+    "column": "Work In Progress",
+    "total": 1,
+    "pending": 1,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-10119",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11830",
+    "title": "Regional pricing (BoC and Store Cluster Model)",
+    "column": "Work In Progress",
+    "total": 1,
+    "pending": 1,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12060",
+        "summary": "Model in Databricks_TBD.TableName_TBD ",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-12465",
+    "title": "16275 - ThoughtSpot",
+    "column": "Prioritized",
+    "total": 1,
+    "pending": 1,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-12546",
+        "summary": "Manual Flat File.CTR_INTERNAL_ATTRIBUTES",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-10026",
+    "title": "15823 - CTP Rebranding",
+    "column": "Work In Progress",
+    "total": 1,
+    "pending": 1,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-10109",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11416",
+    "title": "FGL Conditional Tax Exemption Report (Curation)",
+    "column": "Prioritized",
+    "total": 1,
+    "pending": 1,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11568",
+        "summary": "Cost Estimation for BIDM",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11650",
+    "title": "Shipment Monitor Replacement (iHub)",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 1,
+    "done": 1,
+    "subtasks": [
+      {
+        "key": "EDSIE-12478",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11160",
+    "title": "16362 - Merchandise Financial Planning (MFP) /SIM2.0",
+    "column": "Prioritized",
+    "total": 1,
+    "pending": 1,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11411",
+        "summary": "Cost Estimation for BIDM",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-9996",
+    "title": "Fulfillment KTLO - Loyalty_Reports_OrderEvents",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 1,
+    "done": 1,
+    "subtasks": [
+      {
+        "key": "EDSIE-10685",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11438",
+    "title": "16313 - Triangle Value Prop Platform Enhancements (iHub)",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 1,
+    "done": 1,
+    "subtasks": [
+      {
+        "key": "EDSIE-11691",
+        "summary": "Loyalty Management System - CTC.lms_customer_account (Triangle Value Prop Platform Enhancements)",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11718",
+    "title": "16362 - Merchandise Financial Planning (MFP)",
+    "column": "Work In Progress",
+    "total": 1,
+    "pending": 1,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11733",
+        "summary": "Manual Flat File.mfp_fx_impact_feed - Merchandise Financial Planning ",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11448",
+    "title": "16317 - Everyday Needs Partnerships",
+    "column": "Work In Progress",
+    "total": 1,
+    "pending": 1,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11559",
+        "summary": "16317 - Everyday Needs Partnerships: CTC.transferPartnerPoints",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11945",
+    "title": "Archive Records for PMM Table (FGL)",
+    "column": "Work In Progress",
+    "total": 1,
+    "pending": 1,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-11981",
+        "summary": "JDA PMM - FGL.ARCRCVSSD",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-11899",
+    "title": "Archive Records For PMM Tables (ingestion)",
+    "column": "Work In Progress",
+    "total": 2,
+    "pending": 1,
+    "done": 1,
+    "subtasks": [
+      {
+        "key": "EDSIE-11980",
+        "summary": "Signoff",
+        "status": "TO DO"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-180",
+    "title": "Review PBI usage with PBI admins",
+    "column": "Prioritized",
+    "total": 1,
+    "pending": 1,
+    "done": 0,
+    "subtasks": [
+      {
+        "key": "EDSIE-259",
+        "summary": "Power BI usage metrics meetings",
+        "status": "IN PROGRESS"
+      }
+    ]
+  },
+  {
+    "key": "EDSIE-12466",
+    "title": "16645 - Tim Hortons Partnership",
+    "column": "Work In Progress",
+    "total": 1,
+    "pending": 0,
+    "done": 1,
+    "subtasks": []
+  }
+];
+    const zeroData = [
+  {
+    "key": "EDSIE-11953",
+    "title": "iHub Tables for Competitive Mapping Data (Curation)",
+    "column": "Work In Progress"
+  },
+  {
+    "key": "EDSIE-12584",
+    "title": "16803 - CTR Regional Pricing",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12583",
+    "title": "16808 - FGL Franchise - PID Continuous Delivery (D365)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12282",
+    "title": "14780 - FGL Franchise (Add taxable mention fields)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12536",
+    "title": "16275 - ThoughtSpot",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12266",
+    "title": "Vendor Direct - Ship to Home (PIM 1.0)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12303",
+    "title": "Vendor Direct - Ship to Home (curation) (PIM 1.0)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12594",
+    "title": "16808 - FGL Franchise - PID Continuous Delivery (BSWP)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12585",
+    "title": "16307 - Epsilon Enhancements & AI Enablement",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12511",
+    "title": "16686 - Digital Harmonization Program (ingestion)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12538",
+    "title": "Dynamic Settlement and Accounting for Gas Combined Offers",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12104",
+    "title": "Utilization Dashboard 4.0 (PBI report enhancement)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12586",
+    "title": "SPS enhancement",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12513",
+    "title": "Enhancement of existing curated assets",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12533",
+    "title": "16803 - CTR Regional Pricing",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12526",
+    "title": "16790 - True Source Project Delivery",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-11919",
+    "title": "Shipment Claims",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12461",
+    "title": "14780 - FGL Franchise",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12524",
+    "title": "EPCL Audit Batch Feed (TIO-633)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-11539",
+    "title": "16243 - True Source (Prev. Hadoop DL - Legacy Decom)",
+    "column": "Work In Progress"
+  },
+  {
+    "key": "EDSIE-12523",
+    "title": "16686 - Digital Harmonization Program (curation)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12455",
+    "title": "16620 Sterling DOM Migration",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-11997",
+    "title": "CTR Regional Pricing (OpenWeather)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12302",
+    "title": "15762 - CT Hub - Next Generation",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12499",
+    "title": "16803 - CTR Regional Pricing",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12284",
+    "title": "Hybris Data Reload - Order Table",
+    "column": "Work In Progress"
+  },
+  {
+    "key": "EDSIE-12301",
+    "title": "PHL Price History PowerBI addition",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-11992",
+    "title": "16275 - ThoughtSpot",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-11829",
+    "title": "16362 - Merchandise Financial Planning (MFP)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-11989",
+    "title": "16362 - Merchandise Financial Planning (MFP)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12107",
+    "title": "Utilization Dashboard 4.0 (curation)",
+    "column": "Work In Progress"
+  },
+  {
+    "key": "EDSIE-12378",
+    "title": "SendSuite Upgrade (Incremental Business Initiated Ingestions)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-11695",
+    "title": "Shipment Monitor Replacement (EDW)",
+    "column": "Work In Progress"
+  },
+  {
+    "key": "EDSIE-12297",
+    "title": "16502 - Vendor Direct \u2013 Ship to Home (SFS Curation)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12296",
+    "title": "16502 - Vendor Direct \u2013 Ship to Home (CCV2 Curation)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-11788",
+    "title": "16362 - Merchandise Financial Planning (MFP)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-11556",
+    "title": "16598 - Dynamic Dispatch - Curation",
+    "column": "Work In Progress"
+  },
+  {
+    "key": "EDSIE-11030",
+    "title": "16214 - Fulfillment KTLO (Balloon Orders)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12295",
+    "title": "16502 - Vendor Direct \u2013 Ship to Home (SFS Ingestion)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12097",
+    "title": "16643 - Subsidized Ship to Home (Curation)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-11940",
+    "title": "Sales data for tax",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12250",
+    "title": "16362 - Merchandise Financial Planning (MFP) - Curation for 6 enhanced ingestion",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-11900",
+    "title": "16362 - Merchandise Financial Planning (MFP) - Curation",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-11801",
+    "title": "iHub Tables for Competitive Pricing Data (Curation)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-12054",
+    "title": "16362 - Merchandise Financial Planning (MFP)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-11796",
+    "title": "Database Management (Coupa and other Procurement Systems)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-11803",
+    "title": "16362 - Merchandise Financial Planning (MFP)",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-2400",
+    "title": "Website documentation",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-46",
+    "title": "IBS",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-39",
+    "title": "IMS",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-40",
+    "title": "Stibo Step MDM \ufffd Product",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-38",
+    "title": "Frontier/Equity",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-37",
+    "title": "IRIS",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-36",
+    "title": "Maestro POET",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-35",
+    "title": "Frontier",
+    "column": "Prioritized"
+  },
+  {
+    "key": "EDSIE-34",
+    "title": "AOM",
+    "column": "Prioritized"
+  }
+];
+
+    let currentTab = 'active';
+    let isGridView = true;
+    const container = document.getElementById('container');
+    const searchInput = document.getElementById('searchInput');
+    const columnFilter = document.getElementById('columnFilter');
+
+    function setTab(tab, e) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      render();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light-theme');
+    }
+
+    function toggleView() {
+      isGridView = !isGridView;
+      container.className = isGridView ? 'grid-view' : 'row-view';
+      document.getElementById('viewToggle').innerText = isGridView ? '☰ Row View' : '⊞ Grid View';
+    }
+
+    function toggleAllSubtasks(expand) {
+      document.querySelectorAll('.subtask-list').forEach(el => {
+        el.style.display = expand ? 'flex' : 'none';
+      });
+    }
+
+    function toggleDropdown(key) {
+      const el = document.getElementById(`list-${key}`);
+      if (!el) return;
+      el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'flex' : 'none';
+    }
+
+    function render() {
+      const q = searchInput.value.toLowerCase();
+      const col = columnFilter.value;
+      container.innerHTML = '';
+
+      if (currentTab === 'active') {
+        activeData.filter(item => {
+          const colMatch = col === 'ALL' || item.column === col;
+          const qMatch = item.key.toLowerCase().includes(q) ||
+                         item.title.toLowerCase().includes(q) ||
+                         item.subtasks.some(st => st.summary.toLowerCase().includes(q) || st.key.toLowerCase().includes(q));
+          return colMatch && qMatch;
+        }).forEach(item => {
+          const pct = Math.round((item.done / item.total) * 100);
+          const card = document.createElement('div');
+          card.className = 'ticket-card';
+          card.innerHTML = `
+            <div class="ticket-header">
+              <a href="https://canadian-tire.atlassian.net/browse/${item.key}" target="_blank" class="ticket-key">${item.key}</a>
+              <span class="ticket-col">${item.column}</span>
+            </div>
+            <div class="ticket-title">${item.title}</div>
+            <div class="progress-wrap">
+              <div class="progress-text">
+                <span><strong>${item.pending} of ${item.total} pending</strong></span>
+                <span>${item.done} Done (${pct}%)</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: ${pct}%"></div>
+              </div>
+            </div>
+            <div class="subtasks-toggle" onclick="toggleDropdown('${item.key}')">
+              <span>View All Pending Subtasks (${item.subtasks.length})</span>
+              <span>▼</span>
+            </div>
+            <ul class="subtask-list" id="list-${item.key}">
+              ${item.subtasks.map(st => {
+                let badgeClass = 'badge-todo';
+                if (st.status === 'IN PROGRESS') badgeClass = 'badge-inprogress';
+                if (st.summary.toLowerCase().includes('signoff')) badgeClass = 'badge-signoff';
+                return `
+                  <li class="subtask-item">
+                    <a href="https://canadian-tire.atlassian.net/browse/${st.key}" target="_blank"><strong>${st.key}</strong>: ${st.summary}</a>
+                    <span class="badge ${badgeClass}">${st.status}</span>
+                  </li>
+                `;
+              }).join('')}
+            </ul>
+          `;
+          container.appendChild(card);
+        });
+      } else if (currentTab === 'zero') {
+        zeroData.filter(item => {
+          const colMatch = col === 'ALL' || item.column === col;
+          const qMatch = item.key.toLowerCase().includes(q) || item.title.toLowerCase().includes(q);
+          return colMatch && qMatch;
+        }).forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'ticket-card';
+          card.innerHTML = `
+            <div class="ticket-header">
+              <a href="https://canadian-tire.atlassian.net/browse/${item.key}" target="_blank" class="ticket-key">${item.key}</a>
+              <span class="ticket-col">${item.column}</span>
+            </div>
+            <div class="ticket-title">${item.title}</div>
+            <div style="margin-top: auto; padding-top: 12px;">
+              <span class="badge badge-zero">⚠️ Needs Task Breakdown (0 subtasks in Jira)</span>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      } else if (currentTab === 'signoff') {
+        activeData.filter(item => item.subtasks.some(st => st.summary.toLowerCase().includes('signoff'))).forEach(item => {
+          const signoffs = item.subtasks.filter(st => st.summary.toLowerCase().includes('signoff'));
+          const card = document.createElement('div');
+          card.className = 'ticket-card';
+          card.innerHTML = `
+            <div class="ticket-header">
+              <a href="https://canadian-tire.atlassian.net/browse/${item.key}" target="_blank" class="ticket-key">${item.key}</a>
+              <span class="ticket-col">${item.column}</span>
+            </div>
+            <div class="ticket-title">${item.title}</div>
+            ${signoffs.map(s => `
+              <div style="background: rgba(0,0,0,0.15); padding: 10px; border-radius: 6px; border: 1px solid var(--card-border); margin-top: 8px;">
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Signoff Work Item:</div>
+                <a href="https://canadian-tire.atlassian.net/browse/${s.key}" target="_blank" style="color: var(--accent); font-weight: 600;">${s.key}: ${s.summary}</a>
+                <span class="badge badge-signoff" style="margin-left: 8px;">${s.status}</span>
+              </div>
+            `).join('')}
+          `;
+          container.appendChild(card);
+        });
+      }
+    }
+
+    searchInput.addEventListener('input', render);
+    columnFilter.addEventListener('change', render);
+    render();
+  </script>
+</body>
+</html>
