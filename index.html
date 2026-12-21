@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Release Dashboard - EDSIE Board</title>
+  <title>Release Dashboard - EDSIE Board 2734</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -47,7 +47,7 @@
       flex-wrap: wrap;
       gap: 16px;
     }
-    h1 { font-size: 1.75rem; }
+    h1 { font-size: 1.75rem; font-weight: 700; }
     .header-actions { display: flex; gap: 8px; }
     .icon-btn {
       background: var(--btn-bg);
@@ -58,10 +58,15 @@
       cursor: pointer;
       font-weight: 600;
       font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+    .icon-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
     }
     .kpi-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 16px;
       margin-bottom: 24px;
     }
@@ -69,11 +74,35 @@
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 10px;
-      padding: 16px;
-      text-align: center;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .kpi-val { font-size: 1.8rem; font-weight: 700; color: var(--accent); }
-    .kpi-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-top: 4px; }
+    .kpi-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .kpi-val {
+      font-size: 2.25rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .kpi-val.total-scope { color: #f8fafc; }
+    body.light-theme .kpi-val.total-scope { color: #0f172a; }
+    .kpi-val.pending-tickets { color: #38bdf8; }
+    .kpi-val.pending-subtasks { color: #f59e0b; }
+    .kpi-val.zero-triage { color: #ef4444; }
+    .kpi-subtext {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
     .nav-tabs {
       display: flex;
       gap: 12px;
@@ -91,11 +120,21 @@
       cursor: pointer;
       font-weight: 600;
       font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .tab-btn.active {
       background: var(--accent);
       color: #0f172a;
       border-color: var(--accent);
+    }
+    .tab-badge {
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.25);
+      color: inherit;
     }
     .controls {
       display: flex;
@@ -238,17 +277,38 @@
   </header>
 
   <div class="kpi-row">
-    <div class="kpi-card"><div class="kpi-val">173</div><div class="kpi-label">Active Work Items</div></div>
-    <div class="kpi-card"><div class="kpi-val">117</div><div class="kpi-label">With Subtasks</div></div>
-    <div class="kpi-card"><div class="kpi-val">779</div><div class="kpi-label">Pending Subtasks</div></div>
-    <div class="kpi-card"><div class="kpi-val">56</div><div class="kpi-label">Zero-Subtask Triage</div></div>
-    <div class="kpi-card"><div class="kpi-val">88</div><div class="kpi-label">Pending Signoffs</div></div>
+    <div class="kpi-card">
+      <div class="kpi-title">TOTAL BOARD SCOPE</div>
+      <div class="kpi-val total-scope">172</div>
+      <div class="kpi-subtext">59 Prioritized • 113 Work In Progress</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">TICKETS WITH PENDING WORK</div>
+      <div class="kpi-val pending-tickets">116</div>
+      <div class="kpi-subtext">9 Prioritized • 107 Work In Progress</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">TOTAL PENDING SUBTASKS</div>
+      <div class="kpi-val pending-subtasks">779</div>
+      <div class="kpi-subtext">Across all active parent items (798 Done)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">ZERO SUBTASK TRIAGE</div>
+      <div class="kpi-val zero-triage">56</div>
+      <div class="kpi-subtext">50 Prioritized • 6 WIP (Needs Breakdown)</div>
+    </div>
   </div>
 
   <div class="nav-tabs">
-    <button class="tab-btn active" onclick="setTab('active', event)">📋 Active Execution (117)</button>
-    <button class="tab-btn" onclick="setTab('zero', event)">🚨 Zero-Subtask Triage (56)</button>
-    <button class="tab-btn" onclick="setTab('signoff', event)">🏁 Signoff Watchlist (88)</button>
+    <button class="tab-btn active" onclick="setTab('active', event)">
+      📋 Active Items with Subtasks <span class="tab-badge">116</span>
+    </button>
+    <button class="tab-btn" onclick="setTab('zero', event)">
+      🚨 Zero-Subtask Triage <span class="tab-badge">56</span>
+    </button>
+    <button class="tab-btn" onclick="setTab('signoff', event)">
+      🏁 Signoff Watchlist <span class="tab-badge">88</span>
+    </button>
   </div>
 
   <div class="controls">
@@ -265,7 +325,7 @@
   <div class="grid-view" id="container"></div>
 
   <footer>
-    Owner: Rashmi Kerimath &nbsp;|&nbsp; Last updated on: 2026-12-21 22:03 IST (Monday)
+    Owner: Rashmi Kerimath &nbsp;|&nbsp; Last updated on: 2026-12-21 22:42 IST (Monday)
   </footer>
 
   <script>
@@ -5324,15 +5384,6 @@
         "status": "IN PROGRESS"
       }
     ]
-  },
-  {
-    "key": "EDSIE-12466",
-    "title": "16645 - Tim Hortons Partnership",
-    "column": "Work In Progress",
-    "total": 1,
-    "pending": 0,
-    "done": 1,
-    "subtasks": []
   }
 ];
     const zeroData = [
@@ -5627,7 +5678,7 @@
     function setTab(tab, e) {
       currentTab = tab;
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      e.target.classList.add('active');
+      e.currentTarget.classList.add('active');
       render();
     }
 
